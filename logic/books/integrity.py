@@ -5,6 +5,8 @@ STARTER VERSION. Owner: Teammate 4. Standard library only.
 """
 from __future__ import annotations
 
+from logic.report.fmt import lakh
+
 
 def check_statement(opening, transactions: list[dict], closing) -> dict:
     """
@@ -16,6 +18,7 @@ def check_statement(opening, transactions: list[dict], closing) -> dict:
         return {
             "checked": False, "passed": None, "difference": None,
             "message": "Statement balances not found, so the statement could not be checked.",
+            "message_ru": "Statement mein balance nahi mila, is liye hisaab check nahi ho saka.",
         }
     total_in = sum(float(t.get("amount") or 0) for t in lines if t.get("direction") == "in")
     total_out = sum(float(t.get("amount") or 0) for t in lines if t.get("direction") == "out")
@@ -25,16 +28,21 @@ def check_statement(opening, transactions: list[dict], closing) -> dict:
         t["verified"] = passed
     if passed:
         message = "Statement adds up: opening + money in - money out = closing. Bank lines verified."
+        message_ru = ("Bank statement ka hisaab theek hai: shuru ka balance + aaya paisa - gaya paisa = aakhri balance. "
+                      "Bank lines confirm ho gayin.")
     else:
         message = (
             f"Statement does not add up by Rs {abs(difference):,.0f}. "
             "Check for missing pages or edited lines. Bank lines are not marked verified."
         )
+        message_ru = (f"Bank statement ka hisaab Rs {lakh(abs(difference))} se nahi milta. "
+                      "Check karein koi page reh to nahi gaya, ya koi line badli to nahi.")
     return {
         "checked": True,
         "passed": passed,
         "difference": int(difference) if float(difference).is_integer() else difference,
         "message": message,
+        "message_ru": message_ru,
     }
 
 

@@ -96,6 +96,7 @@ def build_books(transactions: list[dict], opening_balance=None, closing_balance=
     integrity = check_statement(opening_balance, bank_lines, closing_balance) if bank_lines else {
         "checked": False, "passed": None, "difference": None,
         "message": "No bank or wallet statement uploaded yet.",
+        "message_ru": "Abhi tak koi bank ya wallet statement upload nahi hui.",
     }
 
     return {
