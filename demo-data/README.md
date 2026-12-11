@@ -34,3 +34,9 @@ Aslam, Gul Zaman, Shah Wali, Naveed, Farooq, Ibrahim, Sajid, Tariq, Zarina Bibi,
 Dates are day/month/year (Pakistani format): `03/11/2026` means 3 November 2026.
 
 No real people, shops, phone numbers or account numbers are used anywhere.
+
+## Extra: same payment in two places (`whatsapp-paid-online.txt`)
+Upload it **after** `bank-statement.pdf` is confirmed. Haji Rafiq's Rs 7,900 order was paid by JazzCash, so it is also the
+"JazzCash merchant settlement" line on 19 Nov in the statement. The app keeps the line but highlights it and says it may
+already be in the bank statement; delete it in the review. Saima's Rs 1,250 cash order is not on the statement and stays.
+(Not part of the 140-line accuracy measurement.)

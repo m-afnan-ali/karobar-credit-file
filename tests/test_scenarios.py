@@ -451,3 +451,70 @@ class TestBankBalanceMonths(unittest.TestCase):
                 {"date": "2026-12-05", "amount": 10, "direction": "in", "source": "khata", "status": "confirmed"}]
         months = {m["month"]: m["closing_balance"] for m in build_books(txns, 1000, 1050)["months"]}
         self.assertEqual(months, {"2026-06": None, "2026-11": 1050, "2026-12": None})
+
+
+class TestCrossSourceDuplicates(unittest.TestCase):
+    """A WhatsApp order paid online also appears on the bank statement: flag it, never delete it."""
+
+    def bank(self, d, amt, direction="in", desc="Raast P2M received"):
+        return {"date": d, "amount": amt, "direction": direction, "source": "bank", "status": "confirmed", "description": desc}
+
+    def wa(self, d, amt, direction="in"):
+        return {"date": d, "amount": amt, "direction": direction, "source": "whatsapp", "status": "draft", "confidence": 0.85}
+
+    def test_rules(self):
+        from logic.books.duplicates import flag_bank_duplicates
+        confirmed = [self.bank("2026-11-12", 1850), self.bank("2026-11-20", 900, "out"), self.bank("2026-11-25", 3000)]
+        new = [self.wa("2026-11-12", 1850),          # same day, same amount -> flagged
+               self.wa("2026-11-21", 900),           # same amount but bank line is money OUT -> not flagged
+               self.wa("2026-11-28", 3000),          # 3 days apart -> not flagged
+               self.wa("2026-11-13", 1850),          # the one bank line is already used up -> not flagged
+               self.wa("2026-11-12", 2000)]          # different amount -> not flagged
+        matches = flag_bank_duplicates(new, confirmed)
+        self.assertEqual([m["line"]["date"] for m in matches], ["2026-11-12"])
+        self.assertEqual(new[0]["confidence"], 0.5)
+        self.assertEqual([t["confidence"] for t in new[1:]], [0.85] * 4)
+        self.assertEqual(len(new), 5)  # nothing deleted
+
+    def test_closest_bank_line_wins_and_drafts_ignored(self):
+        from logic.books.duplicates import flag_bank_duplicates
+        confirmed = [self.bank("2026-11-10", 500), self.bank("2026-11-12", 500), dict(self.bank("2026-11-12", 700), status="draft")]
+        new = [self.wa("2026-11-12", 500), self.wa("2026-11-11", 500), self.wa("2026-11-12", 700)]
+        got = [(m["line"]["date"], m["bank"]["date"]) for m in flag_bank_duplicates(new, confirmed)]
+        self.assertEqual(got, [("2026-11-12", "2026-11-12"), ("2026-11-11", "2026-11-10")])
+
+    def test_messages(self):
+        from logic.books.duplicates import duplicate_warnings, flag_bank_duplicates, bank_overlap_note
+        new = [self.wa("2026-11-12", 1850)]
+        w = duplicate_warnings(flag_bank_duplicates(new, [self.bank("2026-11-12", 1850)]))
+        self.assertIn("1 line(s) may already be in your bank", w[0])
+        self.assertIn("Rs 1,850 on 12 Nov", w[1])
+        self.assertEqual(duplicate_warnings([]), [])
+        note = bank_overlap_note([self.bank("2026-11-12", 1850)], [dict(self.wa("2026-11-12", 1850), status="confirmed")])
+        self.assertIn("upload the bank statement first", note[0])
+
+
+class TestCrossSourceApi(test_all.TestHandler):
+    def test_whatsapp_after_bank_is_flagged(self):
+        k = self.upload("bank.pdf", b"%PDF-1.4", "application/pdf")
+        _, bank = test_all.call("POST", "/extract", {"business_id": "alnoor", "key": k, "kind": "bank_pdf"})
+        test_all.call("POST", "/confirm", {"business_id": "alnoor", "transactions": bank["transactions"]})
+        dep = next(t for t in bank["transactions"] if t["direction"] == "in")
+        d = dep["date"]; chat_date = f"{d[8:10]}/{d[5:7]}/{d[:4]}"
+        chat = f"{chat_date}, 10:00 - Aslam: order bhej do\n{chat_date}, 10:05 - Al-Noor: ok {int(dep['amount'])} rupay\n"
+        k2 = self.upload("chat.txt", chat.encode(), "text/plain")
+        code, r = test_all.call("POST", "/extract", {"business_id": "alnoor", "key": k2, "kind": "whatsapp_txt"})
+        self.assertEqual(code, 200)
+        self.assertEqual(r["count"], 1)                         # still there, owner decides
+        self.assertLess(r["transactions"][0]["confidence"], 0.7)  # highlighted
+        self.assertTrue(any("may already be in your bank" in w for w in r["warnings"]), r["warnings"])
+
+    def test_check_failure_never_blocks_reading(self):
+        orig = test_all.handler._load_transactions
+        test_all.handler._load_transactions = lambda biz: (_ for _ in ()).throw(RuntimeError("db down"))
+        try:
+            k = self.upload("k.csv", b"date,item,amount\n03/11/2026,naqad bikri,1850\n", "text/csv")
+            code, r = test_all.call("POST", "/extract", {"business_id": "alnoor", "key": k, "kind": "khata_csv"})
+            self.assertEqual((code, r["count"]), (200, 1))
+        finally:
+            test_all.handler._load_transactions = orig

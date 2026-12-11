@@ -34,6 +34,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 
 from logic.books.books import build_books
+from logic.books.duplicates import bank_overlap_note, duplicate_warnings, flag_bank_duplicates
 from logic.books.integrity import check_statement, combine_statements
 from logic.parsers.parsers import (
     bank_rows_to_transactions,
@@ -477,6 +478,15 @@ def route_extract(body: dict, _q: dict) -> dict:
 
     if not txns:
         warnings.append("No transactions found in this file.")
+    # Same payment in WhatsApp/khata AND on the bank statement: flag it, never delete it.
+    try:
+        confirmed = _load_transactions(biz)
+        if kind == "bank_pdf":
+            warnings.extend(bank_overlap_note(txns, confirmed))
+        else:
+            warnings.extend(duplicate_warnings(flag_bank_duplicates(txns, confirmed)))
+    except Exception as e:  # a failed check must never block reading the file
+        log.warning("Duplicate check skipped: %s", e)
     warnings.extend(date_warnings(txns))
     low = sum(1 for t in txns if (t.get("confidence") or 0) < 0.7 or t.get("amount") is None or t.get("date") is None)
     if low:

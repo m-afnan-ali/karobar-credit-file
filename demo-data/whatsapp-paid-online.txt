@@ -1,0 +1,8 @@
+DEMO DATA - fictional WhatsApp chat for the fictional Al-Noor General Store. All names and numbers are made up.
+19/11/2026, 10:02 - Haji Rafiq: salam bhai, 1 bori cheeni aur ghee ka carton chahiye
+19/11/2026, 10:05 - Al-Noor: ji bhej raha hoon, total 7900 rupay
+19/11/2026, 10:30 - Haji Rafiq: JazzCash kar diya hai
+19/11/2026, 10:31 - Al-Noor: mil gaya, shukriya
+21/11/2026, 17:40 - Saima: 2 kg daal aur 5 kg chawal bhej dein
+21/11/2026, 17:45 - Al-Noor: ok 1250 rupay, cash on delivery
+21/11/2026, 18:20 - Saima: mil gaya, shukriya
