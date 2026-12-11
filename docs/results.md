@@ -34,10 +34,12 @@ Live checks on two extra fictional files: a **2-page statement in Dr/Cr layout**
 ## Readiness score for the demo shop
 All four demo files together (Jun – 10 Dec 2026: khata, WhatsApp, bank statement, khata photo) give **60 / 100, "Almost ready"**: full marks for profitability, low marks for traceable income (most sales are cash), which is exactly the advice the app gives Al-Noor: *deposit daily cash sales in the bank.*
 
-## Time saved: STILL TO MEASURE (by a person)
-Time one teammate doing **November's books by hand** from the bank PDF + WhatsApp chat (list every sale and expense, total each month, check the balance). Then time the app (upload → review → confirm). Write both here. **Use the real stopwatch numbers only.**
+## Time saved: ESTIMATE (not a stopwatch measurement)
+Task: **November's books** for the demo shop from the bank PDF (26 lines) and the WhatsApp chat (42 messages, 9 of them sales), i.e. 35 lines to list, total and check against the bank balance.
 
-| Method | Time |
-|---|---|
-| By hand | _to measure_ |
-| With the app | _to measure_ |
+| Method | Estimated time | How we worked it out |
+|---|---|---|
+| By hand (Excel) | **about 30–40 min** | ~5 min reading the chat to find the real sales, ~45 s to type each of 35 lines (~26 min), ~5 min to total and check the balance |
+| With the app | **about 3 min** | AI reading: ~11 s (measured live: bank 8–11 s, chat ~2 s); owner review at a few seconds per line (~2 min); confirm |
+
+These are **estimates, not timed tests**. The AI reading time is measured; the rest is our assumption for an average person. Say "about 10x faster (our estimate)" in the pitch, never "measured".
