@@ -1,0 +1,142 @@
+id,date,amount,direction,category,counterparty,description,type
+kh-0001,2026-06-01,43500,out,stock_purchase,Yousaf Wholesale Traders,"maal: aata, ghee, doodh",purchase
+kh-0002,2026-06-01,1550,excluded,udhaar,Naveed,aata 10 kg + cheeni 2 kg,udhaar given
+kh-0003,2026-06-01,25000,out,rent,Dukaan ka maalik (M. Rahim),dukaan ka kiraya (rent),expense
+kh-0004,2026-06-03,1400,excluded,udhaar,Aslam,ghee 2.5 kg,udhaar given
+kh-0005,2026-06-04,37000,out,stock_purchase,Yousaf Wholesale Traders,"maal: aata, ghee, doodh",purchase
+kh-0006,2026-06-06,1600,excluded,udhaar,Farooq,chawal 5 kg,udhaar given
+kh-0007,2026-06-07,112550,in,sales,Naqad bikri (weekly total),dukaan ki naqad bikri,payment received
+kh-0008,2026-06-08,42500,out,stock_purchase,Yousaf Wholesale Traders,"maal: chawal, daal, tel",purchase
+kh-0009,2026-06-08,1250,excluded,udhaar,Tariq,aata 10 kg,udhaar given
+kh-0010,2026-06-10,10920,out,utilities,WAPDA,bijli ka bill,expense
+kh-0011,2026-06-11,42500,out,stock_purchase,Yousaf Wholesale Traders,"maal: cold drinks, chips, sabun",purchase
+kh-0012,2026-06-11,750,excluded,udhaar,Aslam,cheeni 5 kg,udhaar given
+kh-0013,2026-06-13,1650,excluded,udhaar,Shah Wali,chai patti 950 g,udhaar given
+kh-0014,2026-06-14,100750,in,sales,Naqad bikri (weekly total),dukaan ki naqad bikri,payment received
+kh-0015,2026-06-15,31000,out,stock_purchase,Yousaf Wholesale Traders,"maal: chawal, daal, tel",purchase
+kh-0016,2026-06-16,1500,excluded,udhaar,Ibrahim,doodh pack 6,udhaar given
+kh-0017,2026-06-18,39500,out,stock_purchase,Yousaf Wholesale Traders,"maal: aata, cheeni, ghee",purchase
+kh-0018,2026-06-18,2400,excluded,udhaar,Murad,aata 20 kg,udhaar given
+kh-0019,2026-06-21,112400,in,sales,Naqad bikri (weekly total),dukaan ki naqad bikri,payment received
+kh-0020,2026-06-21,640,excluded,udhaar,Gul Zaman,daal masoor 2 kg,udhaar given
+kh-0021,2026-06-22,40000,out,stock_purchase,Yousaf Wholesale Traders,"maal: cold drinks, chips, sabun",purchase
+kh-0022,2026-06-23,640,excluded,udhaar,Shah Wali,daal masoor 2 kg,udhaar given
+kh-0023,2026-06-25,31000,out,stock_purchase,Yousaf Wholesale Traders,"maal: cold drinks, chips, sabun",purchase
+kh-0024,2026-06-26,2700,excluded,udhaar,Zarina Bibi,tel 5 litre,udhaar given
+kh-0025,2026-06-28,96350,in,sales,Naqad bikri (weekly total),dukaan ki naqad bikri,payment received
+kh-0026,2026-06-29,39500,out,stock_purchase,Yousaf Wholesale Traders,"maal: chawal, daal, tel",purchase
+kh-0027,2026-06-29,750,excluded,udhaar,Shah Wali,cheeni 5 kg,udhaar given
+kh-0028,2026-06-30,30000,out,salary,Helper (Sameer),tankhwah (salary),expense
+kh-0029,2026-07-01,640,excluded,udhaar,Tariq,daal masoor 2 kg,udhaar given
+kh-0030,2026-07-01,25000,out,rent,Dukaan ka maalik (M. Rahim),dukaan ka kiraya (rent),expense
+kh-0031,2026-07-02,37000,out,stock_purchase,Yousaf Wholesale Traders,"maal: chai patti, sabun, biscuit",purchase
+kh-0032,2026-07-04,750,excluded,udhaar,Farooq,cheeni 5 kg,udhaar given
+kh-0033,2026-07-05,105700,in,sales,Naqad bikri (weekly total),dukaan ki naqad bikri,payment received
+kh-0034,2026-07-06,40000,out,stock_purchase,Yousaf Wholesale Traders,"maal: chawal, daal, tel",purchase
+kh-0035,2026-07-06,540,excluded,udhaar,Murad,sabun 6 pcs,udhaar given
+kh-0036,2026-07-09,37000,out,stock_purchase,Yousaf Wholesale Traders,"maal: aata, cheeni, ghee",purchase
+kh-0037,2026-07-09,1550,excluded,udhaar,Gul Zaman,aata 10 kg + cheeni 2 kg,udhaar given
+kh-0038,2026-07-09,9510,out,utilities,WAPDA,bijli ka bill,expense
+kh-0039,2026-07-11,1100,in,sales,Farooq,udhaar wapsi,payment received
+kh-0040,2026-07-12,101000,in,sales,Naqad bikri (weekly total),dukaan ki naqad bikri,payment received
+kh-0041,2026-07-13,41000,out,stock_purchase,Yousaf Wholesale Traders,"maal: aata, cheeni, ghee",purchase
+kh-0042,2026-07-14,640,excluded,udhaar,Gul Zaman,daal masoor 2 kg,udhaar given
+kh-0043,2026-07-16,38000,out,stock_purchase,Yousaf Wholesale Traders,"maal: chawal, daal, tel",purchase
+kh-0044,2026-07-16,1550,excluded,udhaar,Aslam,aata 10 kg + cheeni 2 kg,udhaar given
+kh-0045,2026-07-19,98400,in,sales,Naqad bikri (weekly total),dukaan ki naqad bikri,payment received
+kh-0046,2026-07-19,640,excluded,udhaar,Shah Wali,daal masoor 2 kg,udhaar given
+kh-0047,2026-07-20,36000,out,stock_purchase,Yousaf Wholesale Traders,"maal: aata, cheeni, ghee",purchase
+kh-0048,2026-07-22,1500,in,sales,Ibrahim,udhaar wapsi,payment received
+kh-0049,2026-07-23,31000,out,stock_purchase,Yousaf Wholesale Traders,"maal: aata, ghee, doodh",purchase
+kh-0050,2026-07-24,1600,excluded,udhaar,Gul Zaman,chawal 5 kg,udhaar given
+kh-0051,2026-07-26,101750,in,sales,Naqad bikri (weekly total),dukaan ki naqad bikri,payment received
+kh-0052,2026-07-27,33000,out,stock_purchase,Yousaf Wholesale Traders,"maal: chawal, daal, tel",purchase
+kh-0053,2026-07-27,2700,excluded,udhaar,Aslam,tel 5 litre,udhaar given
+kh-0054,2026-07-29,1600,excluded,udhaar,Aslam,chawal 5 kg,udhaar given
+kh-0055,2026-07-30,36000,out,stock_purchase,Yousaf Wholesale Traders,"maal: aata, ghee, doodh",purchase
+kh-0056,2026-07-31,30000,out,salary,Helper (Sameer),tankhwah (salary),expense
+kh-0057,2026-08-01,2700,excluded,udhaar,Sajid,tel 5 litre,udhaar given
+kh-0058,2026-08-01,25000,out,rent,Dukaan ka maalik (M. Rahim),dukaan ka kiraya (rent),expense
+kh-0059,2026-08-02,106100,in,sales,Naqad bikri (weekly total),dukaan ki naqad bikri,payment received
+kh-0060,2026-08-03,40000,out,stock_purchase,Yousaf Wholesale Traders,"maal: cold drinks, chips, sabun",purchase
+kh-0061,2026-08-03,1400,excluded,udhaar,Aslam,ghee 2.5 kg,udhaar given
+kh-0062,2026-08-06,35000,out,stock_purchase,Yousaf Wholesale Traders,"maal: chai patti, sabun, biscuit",purchase
+kh-0063,2026-08-06,1650,excluded,udhaar,Gul Zaman,chai patti 950 g,udhaar given
+kh-0064,2026-08-08,1600,excluded,udhaar,Sajid,chawal 5 kg,udhaar given
+kh-0065,2026-08-08,8680,out,utilities,WAPDA,bijli ka bill,expense
+kh-0066,2026-08-09,99150,in,sales,Naqad bikri (weekly total),dukaan ki naqad bikri,payment received
+kh-0067,2026-08-10,42000,out,stock_purchase,Yousaf Wholesale Traders,"maal: aata, ghee, doodh",purchase
+kh-0068,2026-08-11,540,excluded,udhaar,Murad,sabun 6 pcs,udhaar given
+kh-0069,2026-08-13,41000,out,stock_purchase,Yousaf Wholesale Traders,"maal: chawal, daal, tel",purchase
+kh-0070,2026-08-13,1300,in,sales,Zarina Bibi,udhaar wapsi,payment received
+kh-0071,2026-08-16,95450,in,sales,Naqad bikri (weekly total),dukaan ki naqad bikri,payment received
+kh-0072,2026-08-16,9400,in,sales,Aslam,udhaar wapsi,payment received
+kh-0073,2026-08-17,32500,out,stock_purchase,Yousaf Wholesale Traders,"maal: aata, ghee, doodh",purchase
+kh-0074,2026-08-19,1250,excluded,udhaar,Aslam,aata 10 kg,udhaar given
+kh-0075,2026-08-20,38000,out,stock_purchase,Yousaf Wholesale Traders,"maal: aata, ghee, doodh",purchase
+kh-0076,2026-08-21,2700,excluded,udhaar,Gul Zaman,tel 5 litre,udhaar given
+kh-0077,2026-08-23,104650,in,sales,Naqad bikri (weekly total),dukaan ki naqad bikri,payment received
+kh-0078,2026-08-24,40000,out,stock_purchase,Yousaf Wholesale Traders,"maal: aata, ghee, doodh",purchase
+kh-0079,2026-08-24,1890,in,sales,Tariq,udhaar wapsi,payment received
+kh-0080,2026-08-26,2400,excluded,udhaar,Farooq,aata 20 kg,udhaar given
+kh-0081,2026-08-27,33000,out,stock_purchase,Yousaf Wholesale Traders,"maal: aata, ghee, doodh",purchase
+kh-0082,2026-08-29,3480,in,sales,Murad,udhaar wapsi,payment received
+kh-0083,2026-08-30,101950,in,sales,Naqad bikri (weekly total),dukaan ki naqad bikri,payment received
+kh-0084,2026-08-31,34500,out,stock_purchase,Yousaf Wholesale Traders,"maal: cold drinks, chips, sabun",purchase
+kh-0085,2026-08-31,850,excluded,udhaar,Ibrahim,cheeni 2 kg + ghee 1 kg,udhaar given
+kh-0086,2026-08-31,30000,out,salary,Helper (Sameer),tankhwah (salary),expense
+kh-0087,2026-09-01,25000,out,rent,Dukaan ka maalik (M. Rahim),dukaan ka kiraya (rent),expense
+kh-0088,2026-09-03,36000,out,stock_purchase,Yousaf Wholesale Traders,"maal: chawal, daal, tel",purchase
+kh-0089,2026-09-03,540,excluded,udhaar,Tariq,sabun 6 pcs,udhaar given
+kh-0090,2026-09-05,700,in,sales,Naveed,udhaar wapsi,payment received
+kh-0091,2026-09-06,108100,in,sales,Naqad bikri (weekly total),dukaan ki naqad bikri,payment received
+kh-0092,2026-09-07,30500,out,stock_purchase,Yousaf Wholesale Traders,"maal: aata, cheeni, ghee",purchase
+kh-0093,2026-09-08,850,excluded,udhaar,Naveed,cheeni 2 kg + ghee 1 kg,udhaar given
+kh-0094,2026-09-10,30000,out,stock_purchase,Yousaf Wholesale Traders,"maal: chai patti, sabun, biscuit",purchase
+kh-0095,2026-09-11,450,excluded,udhaar,Sajid,biscuit + chai patti,udhaar given
+kh-0096,2026-09-12,8740,out,utilities,WAPDA,bijli ka bill,expense
+kh-0097,2026-09-13,105250,in,sales,Naqad bikri (weekly total),dukaan ki naqad bikri,payment received
+kh-0098,2026-09-13,1600,excluded,udhaar,Naveed,chawal 5 kg,udhaar given
+kh-0099,2026-09-14,36000,out,stock_purchase,Yousaf Wholesale Traders,"maal: chai patti, sabun, biscuit",purchase
+kh-0100,2026-09-16,640,excluded,udhaar,Naveed,daal masoor 2 kg,udhaar given
+kh-0101,2026-09-17,39000,out,stock_purchase,Yousaf Wholesale Traders,"maal: chawal, daal, tel",purchase
+kh-0102,2026-09-18,3940,in,sales,Naveed,udhaar wapsi,payment received
+kh-0103,2026-09-20,94900,in,sales,Naqad bikri (weekly total),dukaan ki naqad bikri,payment received
+kh-0104,2026-09-21,35500,out,stock_purchase,Yousaf Wholesale Traders,"maal: chai patti, sabun, biscuit",purchase
+kh-0105,2026-09-21,1550,excluded,udhaar,Aslam,aata 10 kg + cheeni 2 kg,udhaar given
+kh-0106,2026-09-23,1650,excluded,udhaar,Gul Zaman,chai patti 950 g,udhaar given
+kh-0107,2026-09-24,37500,out,stock_purchase,Yousaf Wholesale Traders,"maal: cold drinks, chips, sabun",purchase
+kh-0108,2026-09-26,3680,in,sales,Shah Wali,udhaar wapsi,payment received
+kh-0109,2026-09-27,106950,in,sales,Naqad bikri (weekly total),dukaan ki naqad bikri,payment received
+kh-0110,2026-09-28,32500,out,stock_purchase,Yousaf Wholesale Traders,"maal: aata, ghee, doodh",purchase
+kh-0111,2026-09-28,1600,excluded,udhaar,Naveed,chawal 5 kg,udhaar given
+kh-0112,2026-09-30,30000,out,salary,Helper (Sameer),tankhwah (salary),expense
+kh-0113,2026-10-01,43000,out,stock_purchase,Yousaf Wholesale Traders,"maal: chawal, daal, tel",purchase
+kh-0114,2026-10-01,540,excluded,udhaar,Sajid,sabun 6 pcs,udhaar given
+kh-0115,2026-10-01,25000,out,rent,Dukaan ka maalik (M. Rahim),dukaan ka kiraya (rent),expense
+kh-0116,2026-10-03,1550,excluded,udhaar,Ibrahim,aata 10 kg + cheeni 2 kg,udhaar given
+kh-0117,2026-10-04,102150,in,sales,Naqad bikri (weekly total),dukaan ki naqad bikri,payment received
+kh-0118,2026-10-05,41500,out,stock_purchase,Yousaf Wholesale Traders,"maal: chawal, daal, tel",purchase
+kh-0119,2026-10-06,540,excluded,udhaar,Murad,sabun 6 pcs,udhaar given
+kh-0120,2026-10-08,40500,out,stock_purchase,Yousaf Wholesale Traders,"maal: chawal, daal, tel",purchase
+kh-0121,2026-10-09,2400,in,sales,Ibrahim,udhaar wapsi,payment received
+kh-0122,2026-10-10,9990,out,utilities,WAPDA,bijli ka bill,expense
+kh-0123,2026-10-11,112450,in,sales,Naqad bikri (weekly total),dukaan ki naqad bikri,payment received
+kh-0124,2026-10-11,750,excluded,udhaar,Murad,cheeni 5 kg,udhaar given
+kh-0125,2026-10-12,36500,out,stock_purchase,Yousaf Wholesale Traders,"maal: aata, cheeni, ghee",purchase
+kh-0126,2026-10-14,1650,excluded,udhaar,Farooq,chai patti 950 g,udhaar given
+kh-0127,2026-10-15,38000,out,stock_purchase,Yousaf Wholesale Traders,"maal: aata, cheeni, ghee",purchase
+kh-0128,2026-10-16,750,excluded,udhaar,Murad,cheeni 5 kg,udhaar given
+kh-0129,2026-10-18,97900,in,sales,Naqad bikri (weekly total),dukaan ki naqad bikri,payment received
+kh-0130,2026-10-19,34000,out,stock_purchase,Yousaf Wholesale Traders,"maal: aata, ghee, doodh",purchase
+kh-0131,2026-10-19,1600,excluded,udhaar,Shah Wali,chawal 5 kg,udhaar given
+kh-0132,2026-10-21,1250,excluded,udhaar,Tariq,aata 10 kg,udhaar given
+kh-0133,2026-10-22,37500,out,stock_purchase,Yousaf Wholesale Traders,"maal: cold drinks, chips, sabun",purchase
+kh-0134,2026-10-24,1650,excluded,udhaar,Aslam,chai patti 950 g,udhaar given
+kh-0135,2026-10-25,109800,in,sales,Naqad bikri (weekly total),dukaan ki naqad bikri,payment received
+kh-0136,2026-10-26,32000,out,stock_purchase,Yousaf Wholesale Traders,"maal: aata, cheeni, ghee",purchase
+kh-0137,2026-10-26,450,excluded,udhaar,Naveed,biscuit + chai patti,udhaar given
+kh-0138,2026-10-29,39500,out,stock_purchase,Yousaf Wholesale Traders,"maal: cold drinks, chips, sabun",purchase
+kh-0139,2026-10-29,1400,excluded,udhaar,Aslam,ghee 2.5 kg,udhaar given
+kh-0140,2026-10-31,83600,in,sales,Naqad bikri (weekly total),dukaan ki naqad bikri,payment received
+kh-0141,2026-10-31,30000,out,salary,Helper (Sameer),tankhwah (salary),expense

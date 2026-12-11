@@ -1,0 +1,10 @@
+id,date,amount,direction,category,counterparty,description
+wa-0001,2026-11-01,1850,in,sales,Aslam,5 kg cheeni + 2 ghee
+wa-0002,2026-11-03,2720,in,sales,Gul Zaman,aata 20 kg + daal masoor 1 kg
+wa-0003,2026-11-05,640,in,sales,Shah Wali,2 shampoo
+wa-0004,2026-11-10,4750,in,sales,Farooq,chawal 5 kg + doodh 6 pack + chai patti 950 g
+wa-0005,2026-11-14,3000,in,sales,Zarina Bibi,tel 5 litre + cheeni 2 kg
+wa-0006,2026-11-17,660,in,sales,Ibrahim,sabun 6 pcs + biscuit
+wa-0007,2026-11-22,1550,in,sales,Tariq,aata 10 kg + cheeni 2 kg
+wa-0008,2026-11-25,3000,in,sales,Murad,2 doodh pack 6
+wa-0009,2026-11-28,3250,in,sales,Shah Wali,chai patti + chawal 5 kg

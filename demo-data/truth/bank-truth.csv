@@ -1,0 +1,27 @@
+id,date,amount,direction,category,counterparty,description
+bk-0001,2026-11-01,25000,out,rent,,IBFT - Shop rent Nov - M. Rahim
+bk-0002,2026-11-02,52000,in,sales,,Cash deposit - branch
+bk-0003,2026-11-02,38500,out,stock_purchase,,IBFT - Yousaf Wholesale Traders
+bk-0004,2026-11-05,8450,in,sales,,JazzCash merchant settlement
+bk-0005,2026-11-05,41000,out,stock_purchase,,IBFT - Yousaf Wholesale Traders
+bk-0006,2026-11-06,55000,in,sales,,Cash deposit - branch
+bk-0007,2026-11-09,36000,out,stock_purchase,,IBFT - Yousaf Wholesale Traders
+bk-0008,2026-11-10,9860,out,utilities,,Bill payment - WAPDA electricity
+bk-0009,2026-11-10,51500,in,sales,,Cash deposit - branch
+bk-0010,2026-11-12,6300,in,sales,,Easypaisa merchant settlement
+bk-0011,2026-11-12,43500,out,stock_purchase,,IBFT - Yousaf Wholesale Traders
+bk-0012,2026-11-13,62000,in,sales,,Cash deposit - branch
+bk-0013,2026-11-16,20000,out,owner_withdrawal,,ATM cash withdrawal
+bk-0014,2026-11-16,34500,out,stock_purchase,,IBFT - Yousaf Wholesale Traders
+bk-0015,2026-11-19,7900,in,sales,,JazzCash merchant settlement
+bk-0016,2026-11-19,39000,out,stock_purchase,,IBFT - Yousaf Wholesale Traders
+bk-0017,2026-11-20,58500,in,sales,,Cash deposit - branch
+bk-0018,2026-11-23,150,out,other,,SMS alert charges
+bk-0019,2026-11-23,37500,out,stock_purchase,,IBFT - Yousaf Wholesale Traders
+bk-0020,2026-11-24,9150,in,sales,,Easypaisa merchant settlement
+bk-0021,2026-11-24,57000,in,sales,,Cash deposit - branch
+bk-0022,2026-11-26,42000,out,stock_purchase,,IBFT - Yousaf Wholesale Traders
+bk-0023,2026-11-27,64000,in,sales,,Cash deposit - branch
+bk-0024,2026-11-30,49500,in,sales,,Cash deposit - branch
+bk-0025,2026-11-30,35000,out,stock_purchase,,IBFT - Yousaf Wholesale Traders
+bk-0026,2026-11-30,30000,out,salary,,IBFT - Salary Nov - helper

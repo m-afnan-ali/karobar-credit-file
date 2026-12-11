@@ -1,0 +1,15 @@
+id,date,amount,direction,category,counterparty,description
+ph-0001,2026-12-01,14250,in,sales,,Naqad bikri (cash sales)
+ph-0002,2026-12-02,16800,in,sales,,Naqad bikri (cash sales)
+ph-0003,2026-12-02,600,out,other,,Rickshaw kiraya - maal laana
+ph-0004,2026-12-03,12900,in,sales,,Naqad bikri (cash sales)
+ph-0005,2026-12-04,17350,in,sales,,Naqad bikri (cash sales)
+ph-0006,2026-12-04,5000,out,owner_withdrawal,,Ghar kharch - Bilal
+ph-0007,2026-12-05,15100,in,sales,,Naqad bikri (cash sales)
+ph-0008,2026-12-06,13650,in,sales,,Naqad bikri (cash sales)
+ph-0009,2026-12-06,1200,out,other,,Shopper bags
+ph-0010,2026-12-07,18000,in,sales,,Naqad bikri (cash sales)
+ph-0011,2026-12-08,14700,in,sales,,Naqad bikri (cash sales)
+ph-0012,2026-12-09,12450,in,sales,,Naqad bikri (cash sales)
+ph-0013,2026-12-09,350,out,other,,Chai paani
+ph-0014,2026-12-10,16200,in,sales,,Naqad bikri (cash sales)

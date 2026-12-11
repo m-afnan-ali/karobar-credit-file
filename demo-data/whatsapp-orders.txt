@@ -1,0 +1,45 @@
+DEMO DATA - fictional WhatsApp chat for the fictional Al-Noor General Store. All names and numbers are made up.
+01/11/2026, 09:15 - Aslam: salam bhai
+01/11/2026, 09:16 - Al-Noor: walaikum salam
+01/11/2026, 09:17 - Aslam: bhai 5 kg cheeni aur 2 ghee bhej do
+01/11/2026, 09:20 - Al-Noor: ok 1850 rupay
+01/11/2026, 09:21 - Aslam: theek hai
+03/11/2026, 11:05 - Gul Zaman: bhai aata 20 kg hai?
+03/11/2026, 11:07 - Al-Noor: haan hai
+03/11/2026, 11:08 - Gul Zaman: 1 bori bhej do aur 1 kg daal masoor bhi
+03/11/2026, 11:12 - Al-Noor: total 2,720 rs
+03/11/2026, 11:12 - Gul Zaman: ok
+05/11/2026, 18:40 - Shah Wali: assalam o alaikum
+05/11/2026, 18:41 - Shah Wali: <Media omitted>
+05/11/2026, 18:41 - Shah Wali: ye wala shampoo hai aap ke paas?
+05/11/2026, 18:45 - Al-Noor: haan hai, 2 bhej deta hoon. 640/- dono ka
+05/11/2026, 18:46 - Shah Wali: shukriya
+07/11/2026, 08:50 - Naveed: bhai ghee ka rate kya hai aaj kal?
+07/11/2026, 08:52 - Al-Noor: 560 rs per kg hai
+07/11/2026, 08:53 - Naveed: acha theek hai baad mein bataata hoon
+10/11/2026, 12:30 - Farooq: salam. list bhej raha hoon
+10/11/2026, 12:31 - Farooq: chawal 5 kg
+doodh 6 pack
+chai patti 950 g
+10/11/2026, 12:40 - Al-Noor: sab mil gaya. total 4750 rupay
+10/11/2026, 12:41 - Farooq: 👍
+12/11/2026, 19:05 - Aslam: bhai kal wala 1850 rs jazzcash kar diya hai
+12/11/2026, 19:07 - Al-Noor: mil gaya, shukriya
+14/11/2026, 10:10 - Zarina Bibi: salam bhai, tel 5 litre aur cheeni 2 kg chahiye
+14/11/2026, 10:15 - Al-Noor: ok 3000 rupees
+14/11/2026, 10:16 - Zarina Bibi: easypaisa pe bhej deti hoon
+17/11/2026, 16:20 - Ibrahim: bhai sabun 6 wala packet aur ek biscuit
+17/11/2026, 16:25 - Al-Noor: ok bhej diya 540 + 120 = 660/-
+17/11/2026, 16:26 - Ibrahim: theek hai
+20/11/2026, 09:00 - Sajid: salam
+20/11/2026, 09:02 - Sajid: aaj dukaan khuli hai?
+20/11/2026, 09:03 - Al-Noor: haan ji 8 baje se khuli hai
+22/11/2026, 13:15 - Tariq: 10 kg aata aur 2 kg cheeni bhej do please
+22/11/2026, 13:20 - Al-Noor: ok 1550 rupay
+22/11/2026, 13:21 - Tariq: ok
+25/11/2026, 17:45 - Murad: bhai 2 doodh pack 6 wale
+25/11/2026, 17:50 - Al-Noor: ok 3,000 rs. Easypaisa pe bhej dein
+25/11/2026, 17:52 - Murad: theek hai bhej diye
+28/11/2026, 11:30 - Shah Wali: chai patti aur 5 kg chawal
+28/11/2026, 11:34 - Al-Noor: ok total 3250 Rs
+28/11/2026, 11:35 - Shah Wali: jazakallah

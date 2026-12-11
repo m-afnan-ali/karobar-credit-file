@@ -1,0 +1,8 @@
+[
+  {
+    "AllowedOrigins": ["https://karobar-credit-file.amplify.app", "http://localhost:5173"],
+    "AllowedMethods": ["PUT", "GET"],
+    "AllowedHeaders": ["*"],
+    "MaxAgeSeconds": 3000
+  }
+]

@@ -1,0 +1,388 @@
+"""
+Messy real-world scenarios: date formats, old and mixed-year records, every WhatsApp export style,
+Roman Urdu / Urdu text, odd CSV layouts, different statement layouts, re-uploads.
+Run from the repo root:  py -m unittest discover -s tests -v
+"""
+import json
+import os
+import sys
+import unittest
+from datetime import date
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from logic.books.books import build_books  # noqa: E402
+from logic.books.integrity import check_statement, combine_statements  # noqa: E402
+from logic.parsers.parsers import (  # noqa: E402
+    bank_rows_to_transactions, date_warnings, normalize_ai_items, parse_amount, parse_date,
+    parse_khata_csv, parse_whatsapp,
+)
+from logic.score.score import score  # noqa: E402
+import test_all  # noqa: E402  (fake AWS clients + the handler)
+
+TODAY = date(2026, 12, 12)
+
+
+def tuples(txns):
+    return [(t["date"], t["amount"], t["direction"]) for t in txns]
+
+
+class TestDates(unittest.TestCase):
+    def test_formats(self):
+        cases = {
+            "03/11/2026": "2026-11-03", "3/11/26": "2026-11-03", "03-11-2026": "2026-11-03", "03.11.2026": "2026-11-03",
+            "2026-11-03": "2026-11-03", "2026/11/03": "2026-11-03", "3 Nov 2026": "2026-11-03", "03-Nov-26": "2026-11-03",
+            "Nov 3, 2026": "2026-11-03", "3rd Nov 2026": "2026-11-03", "3 November, 2026": "2026-11-03",
+            "03/11/2026 14:22": "2026-11-03", "۰۳/۱۱/۲۰۲۶": "2026-11-03", "46329": "2026-11-03",
+            "11/30/2026": "2026-11-30",  # can only be month/day
+            "15/08/2021": "2021-08-15", "31/02/2026": None, "": None, "kal": None,
+        }
+        for raw, want in cases.items():
+            self.assertEqual(parse_date(raw), want, raw)
+
+    def test_month_first_file(self):
+        self.assertEqual(parse_date("11/3/2026", "mdy"), "2026-11-03")
+
+
+class TestAmounts(unittest.TestCase):
+    def test_words_and_scripts(self):
+        cases = {"Rs. 1,850.00": 1850, "1,85,000": 185000, "PKR 1850": 1850, "1.5 lakh": 150000, "2 hazar": 2000,
+                 "12k": 12000, "2.5 lac": 250000, "1 crore": 10000000, "۱۸۵۰": 1850, "Rs 1850/-": 1850,
+                 "(1,850)": 1850, "1,850.50 Cr": 1850.5, "15,000.00 Cr": 15000}
+        for raw, want in cases.items():
+            self.assertEqual(parse_amount(raw), want, raw)
+
+
+class TestWhatsApp(unittest.TestCase):
+    def wa(self, text, shop=("Al-Noor",)):
+        return tuples(parse_whatsapp(text, shop_names=shop))
+
+    def test_export_styles(self):
+        android12 = "03/11/2026, 10:42 pm - Aslam: 5 kg cheeni\n03/11/2026, 10:45 pm - Al-Noor: ok 1850 rupay\n"
+        ios = "[03/11/2026, 10:42:11 PM] Aslam: 5 kg cheeni\n[03/11/2026, 10:45:02 PM] Al-Noor: ok 1850 rupay\n"
+        ios_nnbsp = "‎[03/11/2026, 10:42:11 PM] Aslam: cheeni\n‎[03/11/2026, 10:45:02 PM] Al-Noor: ok 1850 rupay\n"
+        for text in (android12, ios, ios_nnbsp):
+            self.assertEqual(self.wa(text), [("2026-11-03", 1850, "in")])
+
+    def test_us_locale_export_dates(self):
+        text = "11/3/26, 10:42 PM - Aslam: cheeni\n11/3/26, 10:45 PM - Al-Noor: ok 1850 rupay\n11/28/26, 9:00 AM - Al-Noor: total Rs 700\n"
+        self.assertEqual(self.wa(text), [("2026-11-03", 1850, "in"), ("2026-11-28", 700, "in")])
+
+    def test_roman_urdu_and_urdu_amounts(self):
+        text = ("03/11/2026, 10:42 - Haji Sahib: pura maal chahiye\n03/11/2026, 10:45 - Al-Noor: total 1.5 lakh rupay\n"
+                "04/11/2026, 10:45 - Al-Noor: 2 hazar rupay\n05/11/2026, 10:45 - Al-Noor: ٹھیک ہے 1850 روپے\n"
+                "06/11/2026, 10:45 - Al-Noor: کل ۲۵۰۰ روپے\n07/11/2026, 10:45 - Al-Noor: ok 900\n")
+        self.assertEqual(self.wa(text), [("2026-11-03", 150000, "in"), ("2026-11-04", 2000, "in"), ("2026-11-05", 1850, "in"),
+                                         ("2026-11-06", 2500, "in"), ("2026-11-07", 900, "in")])
+
+    def test_not_sales(self):
+        text = ("03/11/2026, 10:40 - Messages and calls are end-to-end encrypted. No one outside of this chat can read them.\n"
+                "03/11/2026, 10:42 - Aslam: <Media omitted>\n03/11/2026, 10:43 - Aslam: This message was deleted\n"
+                "03/11/2026, 10:44 - Al-Noor: ghee 560 rs per kg hai\n03/11/2026, 10:45 - Al-Noor: 10 kg aata 1250 rs ka hai, lena hai?\n"
+                "03/11/2026, 10:46 - Al-Noor: dukaan 8 baje khulti hai, 5 kg ka thaila\n"
+                "03/11/2026, 10:47 - Al-Noor: 1850 rs udhaar mein likh diya\n03/11/2026, 10:48 - Al-Noor: ok 300 rupay\n")
+        self.assertEqual(self.wa(text), [("2026-11-03", 300, "in")])
+
+    def test_shop_pays_and_refunds_are_money_out(self):
+        text = ("05/11/2026, 10:00 - Al-Noor: Yousaf bhai 38500 rs transfer kar diye maal ke\n"
+                "06/11/2026, 10:00 - Al-Noor: aap ke 500 rs wapis kar diye, ghee kharab tha\n"
+                "07/11/2026, 10:00 - Al-Noor: ok bhej diya 540 + 120 = 660/-\n")
+        got = parse_whatsapp(text, shop_names=("Al-Noor",))
+        self.assertEqual(tuples(got), [("2026-11-05", 38500, "out"), ("2026-11-06", 500, "out"), ("2026-11-07", 660, "in")])
+        self.assertEqual(got[0]["category"], "stock_purchase")
+
+    def test_no_double_count_when_shop_unknown(self):
+        text = "12/11/2026, 19:05 - Aslam: 1850 rs jazzcash kar diya\n12/11/2026, 19:07 - Bilal Khan: mil gaya 1850 rs shukriya\n"
+        self.assertEqual(self.wa(text, shop=("Al-Noor",)), [("2026-11-12", 1850, "in")])
+
+    def test_mixed_years_out_of_order(self):
+        text = "15/08/2021, 10:45 - Al-Noor: ok 500 rupay\n03/11/2026, 10:45 - Al-Noor: ok 1850 rupay\n02/01/2024, 10:45 - Al-Noor: ok 900 rs\n"
+        self.assertEqual(sorted(self.wa(text)), [("2021-08-15", 500, "in"), ("2024-01-02", 900, "in"), ("2026-11-03", 1850, "in")])
+
+
+class TestKhataCsv(unittest.TestCase):
+    def kc(self, text):
+        return [(t["date"], t["amount"], t["direction"], t["category"]) for t in parse_khata_csv(text)]
+
+    def test_layouts(self):
+        one = [("2026-11-03", 1850, "in", "sales")]
+        self.assertEqual(self.kc("﻿date,customer,item,amount,type\r\n03/11/2026,Aslam,cheeni,1850,payment received\r\n"), one)
+        self.assertEqual(self.kc("date;customer;item;amount;type\n03/11/2026;Aslam;cheeni;1850;payment received\n"), one)
+        self.assertEqual(self.kc("Al-Noor Khata 2026,,,,\n,,,,\ndate,customer,item,amount,type\n03/11/2026,Aslam,cheeni,1850,sale\n"), one)
+        self.assertEqual(self.kc("date\titem\tamount\n03/11/2026\tnaqad bikri\t1850\n"), one)
+
+    def test_roman_urdu_headers_and_types(self):
+        got = self.kc("Tareekh,Naam,Tafseel,Raqam,Qisam\n03/11/2026,Aslam,cheeni,\"1,850\",wasooli\n04/11/2026,Yousaf,maal,38500,khareed\n")
+        self.assertEqual(got, [("2026-11-03", 1850, "in", "sales"), ("2026-11-04", 38500, "out", "stock_purchase")])
+
+    def test_in_out_columns(self):
+        want = [("2026-11-03", 14250, "in", "sales"), ("2026-11-04", 9860, "out", "utilities")]
+        self.assertEqual(self.kc("Tareekh,Tafseel,Aamad,Kharch\n03/11/2026,Naqad bikri,14250,\n04/11/2026,Bijli ka bill,,9860\n"), want)
+        self.assertEqual(self.kc("date,details,jama,naam\n03/11/2026,naqad bikri,14250,\n04/11/2026,bijli bill,,9860\n"), want)
+
+    def test_no_type_column_and_signed_amounts(self):
+        got = self.kc("date,item,amount\n03/11/2026,naqad bikri,14250\n04/11/2026,dukaan ka kiraya,25000\n05/11/2026,misc,-700\n")
+        self.assertEqual(got, [("2026-11-03", 14250, "in", "sales"), ("2026-11-04", 25000, "out", "rent"),
+                               ("2026-11-05", 700, "out", "other")])
+
+    def test_dates_iso_excel_and_month_first_file(self):
+        got = self.kc("date,item,amount,type\n2026-11-03,a,100,sale\n46330,b,200,sale\n")
+        self.assertEqual([g[0] for g in got], ["2026-11-03", "2026-11-04"])
+        got = self.kc("date,item,amount,type\n11/3/2026,a,100,sale\n11/28/2026,b,200,sale\n")
+        self.assertEqual([g[0] for g in got], ["2026-11-03", "2026-11-28"])
+
+    def test_udhaar_given_skipped_but_repayment_counts(self):
+        got = self.kc("date,customer,item,amount,type\n01/11/2026,Naveed,aata,1550,udhaar given\n"
+                      "09/11/2026,Naveed,udhaar wapsi,1550,payment received\n")
+        self.assertEqual(got, [("2026-11-09", 1550, "in", "sales")])
+
+    def test_total_and_label_rows_ignored(self):
+        got = self.kc("date,item,amount\n03/11/2026,sale,100\n,KUL / TOTAL,100\nDEMO DATA - fictional,,\n")
+        self.assertEqual(len(got), 1)
+
+    def test_duplicate_rows_kept_but_flagged(self):
+        got = parse_khata_csv("date,item,amount,type\n03/11/2019,a,100,sale\n03/11/2019,a,100,sale\n")
+        self.assertEqual(len(got), 2)
+        self.assertNotEqual(got[0]["id"], got[1]["id"])
+        self.assertLessEqual(got[1]["confidence"], 0.6)
+
+
+class TestStatements(unittest.TestCase):
+    def bk(self, rows):
+        r = bank_rows_to_transactions(rows)
+        return tuples(r["transactions"]), r["opening_balance"], r["closing_balance"]
+
+    def test_layouts(self):
+        want = ([("2026-11-02", 5000, "in"), ("2026-11-03", 2000, "out")], 10000, 13000)
+        layouts = [
+            [["Txn Date", "Particulars", "Withdrawal", "Deposit", "Balance"], ["01-Nov-2026", "Opening Balance", "", "", "10,000.00"],
+             ["02-Nov-2026", "Cash dep", "", "5,000.00", "15,000.00"], ["03-Nov-2026", "ATM", "2,000.00", "", "13,000.00"]],
+            [["Date", "Description", "Amount", "Balance"], ["02/11/2026", "Cash dep", "5,000.00", "15,000.00"],
+             ["03/11/2026", "ATM", "-2,000.00", "13,000.00"]],
+            [["Date", "Narration", "Amount", "Dr/Cr", "Balance"], ["02/11/2026", "Cash dep", "5,000.00", "CR", "15,000.00"],
+             ["03/11/2026", "ATM", "2,000.00", "DR", "13,000.00"]],
+            [["Date", "Description", "Debit", "Credit", "Balance"], ["02/11/2026", "dep", "", "5,000.00", "15,000.00 Cr"],
+             ["Date", "Description", "Debit", "Credit", "Balance"], ["03/11/2026", "ATM", "2,000.00", "", "13,000.00 Cr"]],
+        ]
+        for rows in layouts:
+            self.assertEqual(self.bk(rows), want, rows[0])
+
+    def test_wallet(self):
+        got = self.bk([["Date & Time", "Transaction Type", "Amount Out", "Amount In", "Balance"],
+                       ["02/11/2026 10:22", "Receive Money", "", "1,850", "3,850"], ["03/11/2026 11:00", "Bill Payment", "900", "", "2,950"]])
+        self.assertEqual(got, ([("2026-11-02", 1850, "in"), ("2026-11-03", 900, "out")], 2000, 2950))
+
+    def test_combine_statements(self):
+        oct_ = {"opening_balance": 100, "closing_balance": 150, "period_start": "2026-10-01", "period_end": "2026-10-31"}
+        nov = {"opening_balance": 150, "closing_balance": 120, "period_start": "2026-11-01", "period_end": "2026-11-30"}
+        wallet = {"opening_balance": 10, "closing_balance": 30, "period_start": "2026-11-01", "period_end": "2026-11-30"}
+        self.assertEqual(combine_statements([nov, oct_]), (100, 120))               # chained months
+        self.assertEqual(combine_statements([oct_, nov, wallet]), (110, 150))       # plus a second account
+        self.assertEqual(combine_statements([nov, dict(nov)]), (150, 120))          # same statement twice
+        self.assertEqual(combine_statements([]), (None, None))
+
+
+class TestOldAndMixedRecords(unittest.TestCase):
+    def make(self, months_and_amounts):
+        txns = []
+        for m, amt in months_and_amounts:
+            txns.append({"date": f"{m}-05", "amount": amt, "direction": "in", "category": "sales", "source": "khata", "status": "confirmed"})
+            txns.append({"date": f"{m}-20", "amount": amt * 0.8, "direction": "out", "category": "stock_purchase", "source": "khata", "status": "confirmed"})
+        return txns
+
+    def test_only_last_12_months_count(self):
+        old = self.make([(f"2019-{m:02d}", 1000) for m in range(1, 13)])
+        s_old = score(old, build_books(old), today=TODAY)
+        rec = [f for f in s_old["factors"] if f["name"] == "Record length"][0]
+        self.assertEqual(rec["points"], 0)
+        self.assertIn("2019-12", rec["how_to_improve"])
+        self.assertTrue(s_old["notes"])
+
+        recent = self.make([(f"2026-{m:02d}", 1000) for m in range(1, 13)])
+        s_new = score(recent, build_books(recent), today=TODAY)
+        self.assertEqual([f for f in s_new["factors"] if f["name"] == "Record length"][0]["points"], 20)  # Jan-Dec 2026 = 12 months
+        self.assertGreater(s_new["score"], s_old["score"])
+
+    def test_mixed_old_and_new(self):
+        txns = self.make([("2021-03", 900), ("2021-04", 900)] + [(f"2026-{m:02d}", 1000) for m in range(6, 12)])
+        s = score(txns, build_books(txns), today=TODAY)
+        rec = [f for f in s["factors"] if f["name"] == "Record length"][0]
+        self.assertEqual(rec["points"], 12)  # 6 recent months
+        self.assertIn("older month", rec["reason"])
+
+    def test_gaps_are_reported(self):
+        txns = self.make([("2026-06", 1000), ("2026-07", 1000), ("2026-10", 1000), ("2026-11", 1000)])
+        rec = [f for f in score(txns, build_books(txns), today=TODAY)["factors"] if f["name"] == "Record length"][0]
+        self.assertIn("2026-08", rec["reason"])
+
+    def test_date_warnings(self):
+        txns = [{"date": "2019-01-01"}, {"date": "2031-01-01", "confidence": 0.9}, {"date": None}, {"date": "2026-11-01"}]
+        w = " ".join(date_warnings(txns, today=TODAY))
+        self.assertIn("future", w)
+        self.assertIn("2 years old", w)
+        self.assertIn("no readable date", w)
+        self.assertEqual(txns[1]["confidence"], 0.5)
+
+
+class TestAiOutput(unittest.TestCase):
+    def test_messy_ai_rows(self):
+        items = [
+            {"date": "01/12/2026", "amount": "14,250", "direction": "in", "description": "Naqad bikri"},
+            {"date": "2026-12-02", "amount": None, "direction": "out", "description": "Rickshaw kiraya"},
+            {"date": None, "amount": 600, "direction": "out", "description": ""},
+            {"date": "2026-12-03", "amount": 1550, "direction": "in", "description": "Naveed udhaar wapsi"},
+            {"date": "2026-12-03", "amount": 900, "direction": "out", "description": "Tariq udhaar diya"},
+            {"date": None, "amount": 15850, "direction": "in", "description": "KUL / TOTAL"},
+            "garbage", {"date": "2026-12-04", "amount": "1.5 lakh", "direction": "sideways", "description": "maal"},
+        ]
+        got = normalize_ai_items(items)
+        self.assertEqual(tuples(got), [("2026-12-01", 14250, "in"), ("2026-12-02", 600, "out"),
+                                       ("2026-12-03", 1550, "in"), ("2026-12-04", 150000, "in")])
+        self.assertEqual(got[1]["category"], "other")  # rickshaw fare is not shop rent
+
+
+class TestApiScenarios(test_all.TestHandler):
+    """Through the real handler with fake AWS: re-uploads and the tampered statement."""
+
+    def confirm_file(self, name, data, ctype, kind):
+        key = self.upload(name, data, ctype)
+        code, r = test_all.call("POST", "/extract", {"business_id": "alnoor", "key": key, "kind": kind})
+        self.assertEqual(code, 200, r)
+        return key, r
+
+    def test_reupload_same_file_does_not_double(self):
+        csv_text = "date,item,amount,type\n03/11/2026,naqad bikri,14250,payment received\n04/11/2026,kiraya,25000,expense\n"
+        for _ in range(2):
+            _, r = self.confirm_file("khata.csv", csv_text.encode(), "text/csv", "khata_csv")
+            code, _ = test_all.call("POST", "/confirm", {"business_id": "alnoor", "transactions": r["transactions"]})
+            self.assertEqual(code, 200)
+        code, books = test_all.call("GET", "/books", query={"business_id": "alnoor"})
+        self.assertEqual(books["totals"]["transactions"], 2)
+        self.assertEqual(books["totals"]["money_in"], 14250)
+
+    def test_tampered_statement_only_extracted_does_not_break_books(self):
+        _, good = self.confirm_file("bank.pdf", b"%PDF-1.4 good", "application/pdf", "bank_pdf")
+        test_all.call("POST", "/confirm", {"business_id": "alnoor", "transactions": good["transactions"]})
+        original = list(test_all.BANK_ROWS)
+        try:  # the tampered copy: one deposit changed, so it no longer adds up
+            tampered = [list(r) for r in original]
+            for r in tampered:
+                if r[3] and r[3] not in ("Credit",):
+                    r[3] = str(parse_amount(r[3]) + 30000)
+                    break
+            test_all.BANK_ROWS[:] = tampered
+            _, bad = self.confirm_file("bank-tampered.pdf", b"%PDF-1.4 bad", "application/pdf", "bank_pdf")
+        finally:
+            test_all.BANK_ROWS[:] = original
+        self.assertFalse(bad["integrity"]["passed"])
+        code, books = test_all.call("GET", "/books", query={"business_id": "alnoor"})
+        self.assertTrue(books["integrity"]["passed"], books["integrity"])  # not confirmed, so not used
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class TestCaseInsensitive(unittest.TestCase):
+    """Every keyword must work in UPPER, lower and mIxEd case (owners type however they like)."""
+
+    VARIANTS = (str.upper, str.lower, str.swapcase, str.title)
+
+    def same_for_all_cases(self, fn, text):
+        base = fn(text)
+        self.assertTrue(base, "baseline produced nothing")
+        for v in self.VARIANTS:
+            self.assertEqual(fn(v(text)), base, v.__name__)
+
+    def test_whatsapp_keywords(self):
+        text = ("03/11/2026, 10:42 - Aslam: 5 kg cheeni bhej do\n03/11/2026, 10:45 - Al-Noor: ok 1850 rupay\n"
+                "04/11/2026, 10:45 - Al-Noor: total 1.5 lakh Rs\n05/11/2026, 10:45 - Al-Noor: 2 hazar rupees\n"
+                "06/11/2026, 10:45 - Al-Noor: ghee 560 rs per kg hai\n07/11/2026, 10:45 - Al-Noor: 900 rs udhaar mein likh diya\n"
+                "08/11/2026, 10:45 - Al-Noor: Yousaf bhai 38500 rs transfer kar diye maal ke\n"
+                "09/11/2026, 10:45 - Al-Noor: aap ke 500 rs wapis kar diye\n10/11/2026, 10:45 - Aslam: <Media omitted>\n"
+                "11/11/2026, 10:45 - Al-Noor: OK 700\n")
+        fn = lambda t: [(x["date"], x["amount"], x["direction"], x["category"]) for x in parse_whatsapp(t, shop_names=("Al-Noor",))]
+        self.same_for_all_cases(fn, text)
+        self.assertEqual(len(fn(text)), 6)
+
+    def test_khata_keywords_and_headers(self):
+        text = ("Tareekh,Naam,Tafseel,Raqam,Qisam\n03/11/2026,Aslam,naqad bikri,1850,payment received\n"
+                "04/11/2026,Yousaf,maal,38500,purchase\n05/11/2026,M. Rahim,dukaan ka kiraya,25000,expense\n"
+                "06/11/2026,Naveed,aata,1550,udhaar given\n07/11/2026,Naveed,udhaar wapsi,1550,payment received\n"
+                "08/11/2026,WAPDA,bijli ka bill,9000,\n09/11/2026,Helper,tankhwah,30000,\n10/11/2026,,Rickshaw kiraya,600,kharch\n"
+                ",KUL / TOTAL,99999,\n")
+        fn = lambda t: [(x["date"], x["amount"], x["direction"], x["category"]) for x in parse_khata_csv(t)]
+        self.same_for_all_cases(fn, text)
+        self.assertEqual(len(fn(text)), 7)
+
+    def test_in_out_column_headers(self):
+        text = "TAREEKH,TAFSEEL,AAMAD,KHARCH\n03/11/2026,Naqad Bikri,14250,\n04/11/2026,Bijli Ka Bill,,9860\n"
+        fn = lambda t: [(x["date"], x["amount"], x["direction"], x["category"]) for x in parse_khata_csv(t)]
+        self.same_for_all_cases(fn, text)
+
+    def test_statement_headers_and_markers(self):
+        rows = [["Date", "Narration", "Amount", "Dr/Cr", "Balance"], ["01-Nov-2026", "Opening Balance", "", "", "10,000.00"],
+                ["02-Nov-2026", "Cash dep", "5,000.00", "Cr", "15,000.00"], ["03-Nov-2026", "ATM cash withdrawal", "2,000.00", "Dr", "13,000.00"],
+                ["30-Nov-2026", "Closing Balance", "", "", "13,000.00"]]
+        def fn(rs):
+            r = bank_rows_to_transactions(rs)
+            return [(x["date"], x["amount"], x["direction"], x["category"]) for x in r["transactions"]], r["opening_balance"], r["closing_balance"]
+        base = fn(rows)
+        self.assertEqual(base[1:], (10000, 13000))
+        for v in self.VARIANTS:
+            self.assertEqual(fn([[v(c) for c in r] for r in rows]), base, v.__name__)
+
+    def test_dates_amounts_and_categories(self):
+        for v in self.VARIANTS:
+            self.assertEqual(parse_date(v("3rd Nov 2026")), "2026-11-03")
+            self.assertEqual(parse_date(v("nov 3, 2026")), "2026-11-03")
+            self.assertEqual(parse_amount(v("1.5 Lakh")), 150000)
+            self.assertEqual(parse_amount(v("12K")), 12000)
+            self.assertEqual(parse_amount(v("Rs 1850/-")), 1850)
+        from logic.books.books import guess_category
+        for word, cat in (("Dukaan Ka KIRAYA", "rent"), ("BIJLI bill", "utilities"), ("TANKHWAH", "salary"),
+                          ("Yousaf WHOLESALE Traders", "stock_purchase"), ("Rickshaw KIRAYA", "other"), ("GHAR kharch", "owner_withdrawal")):
+            self.assertEqual(guess_category(word, "out"), cat, word)
+
+    def test_ai_output(self):
+        items = [{"date": "01/12/2026", "amount": "14,250", "direction": "IN", "description": "Naqad Bikri"},
+                 {"date": "02/12/2026", "amount": 600, "direction": "Out", "description": "RICKSHAW Kiraya"},
+                 {"date": "03/12/2026", "amount": 1550, "direction": "in", "description": "Naveed UDHAAR Wapsi"},
+                 {"date": "03/12/2026", "amount": 900, "direction": "OUT", "description": "Tariq Udhaar DIYA"}]
+        got = [(t["direction"], t["category"]) for t in normalize_ai_items(items)]
+        self.assertEqual(got, [("in", "sales"), ("out", "other"), ("in", "sales")])
+
+
+class TestApiCase(test_all.TestHandler):
+    def test_kind_and_business_id_any_case(self):
+        key = self.upload("KHATA.CSV", b"date,item,amount\n03/11/2026,naqad bikri,1850\n", "text/csv")
+        code, r = test_all.call("POST", "/extract", {"business_id": "ALNOOR", "key": key, "kind": "Khata_CSV"})
+        self.assertEqual(code, 200, r)
+        self.assertEqual(r["count"], 1)
+
+
+class TestAiDates(unittest.TestCase):
+    def test_date_as_written_wins_over_ai_conversion(self):
+        items = [{"date_text": "01/12/2026", "date": "2026-01-12", "amount": 100, "direction": "in", "description": "sale"},
+                 {"date_text": "۰۶/۱۲/۲۰۲۶", "date": None, "amount": 200, "direction": "in", "description": "Counter sale"},
+                 {"date": "2026-12-07", "amount": 300, "direction": "in", "description": "no date_text"}]
+        self.assertEqual([t["date"] for t in normalize_ai_items(items)], ["2026-12-01", "2026-12-06", "2026-12-07"])
+
+
+class TestAiTwoColumnForm(unittest.TestCase):
+    def test_amount_in_and_out(self):
+        items = [{"date_text": "01/12/2026", "description": "Naqad bikri", "amount_in": 14250, "amount_out": None, "confidence": 0.9},
+                 {"date_text": "02/12/2026", "description": "Rickshaw kiraya", "amount_in": None, "amount_out": "600", "confidence": 0.9},
+                 {"date_text": "04/12/2026", "description": "Ghar kharch - Bilal", "amount_in": None, "amount_out": "5,000"},
+                 {"date_text": "05/12/2026", "description": "??", "amount_in": 100, "amount_out": 100}]
+        got = normalize_ai_items(items)
+        self.assertEqual([(t["date"], t["amount"], t["direction"], t["category"]) for t in got],
+                         [("2026-12-01", 14250, "in", "sales"), ("2026-12-02", 600, "out", "other"),
+                          ("2026-12-04", 5000, "out", "owner_withdrawal"), ("2026-12-05", 100, "in", "sales")])
+        self.assertLessEqual(got[3]["confidence"], 0.5)
+        # split rows still repaired in the two-column form
+        split = [{"date_text": "02/12/2026", "description": "Rickshaw kiraya", "amount_in": None, "amount_out": None},
+                 {"date_text": None, "description": "", "amount_out": 600}]
+        self.assertEqual([(t["amount"], t["direction"]) for t in normalize_ai_items(split)], [(600, "out")])

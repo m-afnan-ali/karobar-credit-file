@@ -1,0 +1,28 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "Table",
+      "Effect": "Allow",
+      "Action": ["dynamodb:PutItem", "dynamodb:GetItem", "dynamodb:Query", "dynamodb:BatchWriteItem", "dynamodb:DeleteItem"],
+      "Resource": "arn:aws:dynamodb:ap-southeast-2:365330379323:table/karobar-credit-file"
+    },
+    {
+      "Sid": "Bucket",
+      "Effect": "Allow",
+      "Action": ["s3:PutObject", "s3:GetObject"],
+      "Resource": "arn:aws:s3:::karobar-credit-file-365330379323/*"
+    },
+    {
+      "Sid": "AiAndOcr",
+      "Effect": "Allow",
+      "Action": [
+        "bedrock:InvokeModel",
+        "textract:AnalyzeDocument",
+        "textract:StartDocumentAnalysis",
+        "textract:GetDocumentAnalysis"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
