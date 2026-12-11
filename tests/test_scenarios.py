@@ -386,3 +386,68 @@ class TestAiTwoColumnForm(unittest.TestCase):
         split = [{"date_text": "02/12/2026", "description": "Rickshaw kiraya", "amount_in": None, "amount_out": None},
                  {"date_text": None, "description": "", "amount_out": 600}]
         self.assertEqual([(t["amount"], t["direction"]) for t in normalize_ai_items(split)], [(600, "out")])
+
+
+class TestPhotos(unittest.TestCase):
+    """Phone photos: big, sideways, or Pillow missing."""
+
+    def jpeg(self, w, h, noisy=True, orientation=None):
+        import io as _io
+        import random as _r
+        from PIL import Image
+        img = Image.new("RGB", (w, h), "white")
+        if noisy:  # random noise doesn't compress, so the file comes out big like a real camera photo
+            img = Image.frombytes("RGB", (w, h), _r.Random(1).randbytes(w * h * 3))
+        out = _io.BytesIO()
+        exif = Image.Exif()
+        if orientation:
+            exif[0x0112] = orientation
+        img.save(out, "JPEG", quality=95, exif=exif.tobytes())
+        return out.getvalue()
+
+    def test_big_phone_photo_is_shrunk(self):
+        from PIL import Image
+        import io as _io
+        big = self.jpeg(4000, 3000)
+        self.assertGreater(len(big), test_all.handler.MAX_IMAGE_BYTES)
+        data, fmt = test_all.handler._prepare_image(big, "jpeg")
+        self.assertEqual(fmt, "jpeg")
+        self.assertLessEqual(len(data), test_all.handler.MAX_IMAGE_BYTES)
+        self.assertEqual(max(Image.open(_io.BytesIO(data)).size), 2000)
+
+    def test_sideways_photo_is_turned_upright(self):
+        from PIL import Image
+        import io as _io
+        data, _ = test_all.handler._prepare_image(self.jpeg(2000, 1000, noisy=False, orientation=6), "jpeg")
+        w, h = Image.open(_io.BytesIO(data)).size
+        self.assertGreater(h, w)
+
+    def test_small_photo_sent_as_is(self):
+        small = self.jpeg(800, 600, noisy=False)
+        self.assertEqual(test_all.handler._prepare_image(small, "jpeg"), (small, "jpeg"))
+
+    def test_without_pillow_big_photo_gets_413(self):
+        import builtins
+        real_import = builtins.__import__
+        def no_pil(name, *a, **k):
+            if name == "PIL" or name.startswith("PIL."):
+                raise ImportError("no PIL")
+            return real_import(name, *a, **k)
+        builtins.__import__ = no_pil
+        try:
+            with self.assertRaises(test_all.handler.ApiError) as cm:
+                test_all.handler._prepare_image(b"x" * (test_all.handler.MAX_IMAGE_BYTES + 1), "jpeg")
+            self.assertEqual(cm.exception.status, 413)
+            self.assertIn("too large", str(cm.exception.message))
+            self.assertEqual(test_all.handler._prepare_image(b"tiny", "jpeg"), (b"tiny", "jpeg"))
+        finally:
+            builtins.__import__ = real_import
+
+
+class TestBankBalanceMonths(unittest.TestCase):
+    def test_balance_only_for_statement_months(self):
+        txns = [{"date": "2026-06-05", "amount": 100, "direction": "in", "source": "khata", "status": "confirmed"},
+                {"date": "2026-11-05", "amount": 50, "direction": "in", "source": "bank", "status": "confirmed"},
+                {"date": "2026-12-05", "amount": 10, "direction": "in", "source": "khata", "status": "confirmed"}]
+        months = {m["month"]: m["closing_balance"] for m in build_books(txns, 1000, 1050)["months"]}
+        self.assertEqual(months, {"2026-06": None, "2026-11": 1050, "2026-12": None})

@@ -48,6 +48,10 @@ The backend is **live and tested**. Build the React (Vite) frontend against it.
 ## Books (`/books`)
 `{months:[{month, money_in, money_out, profit, closing_balance}], totals:{money_in, money_out, profit, avg_monthly_profit, transactions}, by_category:{...}, income_by_source:{...}, opening_balance, closing_balance, integrity:{checked, passed, difference, message}}`
 
+`months[].closing_balance` is **null** for months the bank statement doesn't cover (we don't know the balance then). Show "—" for those, not 0.
+
+**Photos:** the API now straightens and shrinks big phone photos itself (to 2000 px JPEG), so a raw camera photo works. A photo it still can't use returns **413** with a plain message to show the owner.
+
 ## Score (`/score`)
 `{score (0-100), band ("Ready to apply" | "Almost ready" | "Build your record"), factors:[{name, points, max, reason, how_to_improve}], notes:[...], scored_from: "YYYY-MM", disclaimer}`. Only months from `scored_from` onward count; show any `notes` (e.g. "All records are more than 12 months old") under the score.
 

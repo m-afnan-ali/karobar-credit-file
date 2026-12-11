@@ -23,6 +23,7 @@ Environment variables: TABLE_NAME, BUCKET, MODEL_ID, (optional) AWS_REGION is se
 from __future__ import annotations
 
 import base64
+import io
 import json
 import logging
 import os
@@ -271,6 +272,39 @@ def _nova(content_block: dict, prompt: str):
     raise ApiError(502, f"The AI model did not return readable data ({last_error}). Try a clearer image.")
 
 
+TOO_BIG_PHOTO = "Photo is too large. Take it again a little further away, or send a smaller photo."
+IMAGE_MAX_SIDE = 2000   # our demo khata photo is 1600x2000 and reads 14/14; same limit as the browser-side resize
+
+
+def _prepare_image(data: bytes, fmt: str) -> tuple[bytes, str]:
+    """
+    Phone photos are often 3-6 MB and sideways. Turn them upright and shrink them to IMAGE_MAX_SIDE as JPEG.
+    If Pillow is missing or the image can't be opened, send small images as they are and refuse big ones (413).
+    """
+    try:
+        from PIL import Image, ImageOps
+        img = Image.open(io.BytesIO(data))
+        sideways = img.getexif().get(0x0112, 1) not in (0, 1)   # phone saved it rotated, with a "turn me" flag
+        img = ImageOps.exif_transpose(img)
+        if sideways or max(img.size) > IMAGE_MAX_SIDE or len(data) > MAX_IMAGE_BYTES or fmt not in ("jpeg", "png"):
+            img = img.convert("RGB")
+            img.thumbnail((IMAGE_MAX_SIDE, IMAGE_MAX_SIDE))
+            for quality in (85, 75, 60):
+                out = io.BytesIO()
+                img.save(out, "JPEG", quality=quality, optimize=True)
+                if out.tell() <= MAX_IMAGE_BYTES:
+                    return out.getvalue(), "jpeg"
+            raise ApiError(413, TOO_BIG_PHOTO)
+        return data, fmt
+    except ApiError:
+        raise
+    except Exception as e:  # no Pillow, or an image Pillow can't read
+        log.warning("Image not resized: %s", e)
+        if len(data) > MAX_IMAGE_BYTES:
+            raise ApiError(413, TOO_BIG_PHOTO)
+        return data, fmt
+
+
 def _image_format(key: str) -> str:
     ext = key.rsplit(".", 1)[-1].lower() if "." in key else ""
     return {"jpg": "jpeg", "jpeg": "jpeg", "png": "png", "webp": "webp", "gif": "gif"}.get(ext, "")
@@ -386,9 +420,7 @@ def route_extract(body: dict, _q: dict) -> dict:
         fmt = _image_format(key)
         if not fmt:
             raise ApiError(400, "Photo must be .jpg, .png, .webp or .gif.")
-        if head.get("ContentLength", 0) > MAX_IMAGE_BYTES:
-            raise ApiError(413, "Photo is too large. Resize it to about 1500 px before uploading.")
-        data = s3.get_object(Bucket=BUCKET, Key=key)["Body"].read()
+        data, fmt = _prepare_image(s3.get_object(Bucket=BUCKET, Key=key)["Body"].read(), fmt)
         items = _nova({"image": {"format": fmt, "source": {"bytes": data}}}, EXTRACT_PROMPT)
         if isinstance(items, dict):
             items = items.get("transactions") or items.get("rows") or []
@@ -409,10 +441,12 @@ def route_extract(body: dict, _q: dict) -> dict:
         if not parsed or not parsed["transactions"]:
             data = s3.get_object(Bucket=BUCKET, Key=key)["Body"].read()
             is_pdf = key.lower().endswith(".pdf")
+            if not is_pdf:
+                data, img_fmt = _prepare_image(data, _image_format(key) or "png")
             block = (
                 {"document": {"format": "pdf", "name": "statement", "source": {"bytes": data}}}
                 if is_pdf
-                else {"image": {"format": _image_format(key) or "png", "source": {"bytes": data}}}
+                else {"image": {"format": img_fmt, "source": {"bytes": data}}}
             )
             obj = _nova(block, BANK_PROMPT)
             if not isinstance(obj, dict):

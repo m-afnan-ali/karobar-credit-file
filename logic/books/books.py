@@ -74,17 +74,20 @@ def build_books(transactions: list[dict], opening_balance=None, closing_balance=
             sign = 1 if t.get("direction") == "in" else -1
             bank_by_month[t["date"][:7]] += sign * _num(t.get("amount"))
 
+    # Only months the statement covers get a balance: before or after it, the bank balance is unknown.
+    covered = (min(bank_by_month), max(bank_by_month)) if bank_by_month else None
     month_rows = []
     for m in sorted(months):
         mi, mo = months[m]["money_in"], months[m]["money_out"]
-        if balance is not None:
+        known = balance is not None and covered and covered[0] <= m <= covered[1]
+        if known:
             balance += bank_by_month.get(m, 0.0)
         month_rows.append({
             "month": m,
             "money_in": _clean(mi),
             "money_out": _clean(mo),
             "profit": _clean(mi - mo),
-            "closing_balance": _clean(balance) if balance is not None else None,
+            "closing_balance": _clean(balance) if known else None,
         })
 
     total_in = sum(r["money_in"] for r in month_rows)

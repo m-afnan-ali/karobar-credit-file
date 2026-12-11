@@ -37,7 +37,7 @@ python -m unittest discover -s tests -v   # 15 tests, no AWS needed
 | `GET /books` | `?business_id=` | books summary |
 | `GET /score` | `?business_id=` | score with 7 factors |
 | `POST /report` | `{business_id}` | `{download_url}` (HTML loan file, expires in 15 min) |
-| `POST /profile` | `{business_id, profile:{shop_name, owner, city, business_type}}` | `{saved}` |
+| `POST /profile` | `{business_id, profile:{shop_name, owner, city, business_type, phone, note}}` | `{saved, profile}` |
 | `POST /reset` | `{business_id}` | `{deleted}` (clears saved records so the demo can be re-run) |
 
 DynamoDB items: `pk = BIZ#<id>`, `sk = PROFILE | TXN#<txn id> | STMT#<s3 key>`.
