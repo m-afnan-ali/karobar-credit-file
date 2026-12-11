@@ -46,11 +46,11 @@ def key(t):
     return (t["date"], round(float(t["amount"]), 2), t["direction"])
 
 
-def measure(api, name, ctype, kind, truth_name):
-    with open(os.path.join(DEMO, "truth", truth_name), encoding="utf-8") as f:
+def measure(api, name, ctype, kind, truth_name, data=DEMO):
+    with open(os.path.join(data, "truth", truth_name), encoding="utf-8") as f:
         want = [t for t in csv.DictReader(f) if t["direction"] != "excluded"]  # udhaar given stays out
     up = call(api, "POST", "/upload-url", {"business_id": BIZ, "filename": name, "content_type": ctype})
-    put(up["upload_url"], os.path.join(DEMO, name), ctype)
+    put(up["upload_url"], os.path.join(data, name), ctype)
     t0 = time.time()
     res = call(api, "POST", "/extract", {"business_id": BIZ, "key": up["key"], "kind": kind})
     secs = time.time() - t0
@@ -78,8 +78,9 @@ def measure(api, name, ctype, kind, truth_name):
 def main():
     api = (sys.argv[1] if len(sys.argv) > 1 else os.environ.get("KAROBAR_API", "")).rstrip("/")
     if not api:
-        sys.exit("usage: py tools/measure_accuracy.py https://<function-url>")
-    results = [measure(api, *f) for f in FILES]
+        sys.exit("usage: py tools/measure_accuracy.py https://<function-url> [data folder, default demo-data]")
+    data = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else DEMO
+    results = [measure(api, *f, data=data) for f in FILES]
     call(api, "POST", "/reset", {"business_id": BIZ})
     total = sum(r.get("truth_lines", 0) for r in results)
     correct = sum(r.get("correct", 0) for r in results)

@@ -1,0 +1,9 @@
+id,date,amount,direction,category,counterparty,description
+wh-0001,2026-10-02,2500,in,sales,Madina Mobile Zone,"bhej diya, total 2500 rupay"
+wh-0002,2026-10-09,4200,in,sales,Madina Mobile Zone,"ok total Rs 4,200"
+wh-0003,2026-10-15,1800,in,sales,Madina Mobile Zone,"theek hai, dono kaam ho gaye, 1800 rupay"
+wh-0004,2026-10-22,38000,out,stock_purchase,Madina Mobile Zone,Al-Hamd bhai 38000 transfer kar diye maal ke
+wh-0005,2026-10-29,600,out,other,Madina Mobile Zone,"sorry, aap ke 600 rs wapis kar diye"
+wh-0006,2026-11-05,3500,in,sales,Madina Mobile Zone,"bhej diya, 3500 rupay"
+wh-0007,2026-11-14,4500,in,sales,Madina Mobile Zone,total 4500 rupay
+wh-0008,2026-11-25,1200,in,sales,Madina Mobile Zone,"ho gaya baji, 1200 rupay"

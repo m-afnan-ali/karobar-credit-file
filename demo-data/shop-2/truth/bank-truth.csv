@@ -1,0 +1,15 @@
+id,date,amount,direction,category,counterparty,description
+ba-0001,2026-11-01,35000,out,rent,,IBFT - Haji Akbar - shop rent Nov
+ba-0002,2026-11-03,60000,in,sales,,Cash deposit
+ba-0003,2026-11-06,52000,out,stock_purchase,,IBFT - Al-Hamd Electronics
+ba-0004,2026-11-08,3750,in,sales,,Easypaisa merchant settlement
+ba-0005,2026-11-10,55000,in,sales,,Cash deposit
+ba-0006,2026-11-13,8640,out,utilities,,PESCO bill payment
+ba-0007,2026-11-14,4500,in,sales,,Easypaisa merchant settlement
+ba-0008,2026-11-17,48000,in,sales,,Cash deposit
+ba-0009,2026-11-19,20000,out,owner_withdrawal,,ATM cash withdrawal
+ba-0010,2026-11-21,47500,out,stock_purchase,,IBFT - Al-Hamd Electronics
+ba-0011,2026-11-24,62000,in,sales,,Cash deposit
+ba-0012,2026-11-26,2800,in,sales,,Raast P2M received
+ba-0013,2026-11-28,150,out,other,,SMS alert charges
+ba-0014,2026-11-30,25000,out,salary,,IBFT - Zubair - salary Nov

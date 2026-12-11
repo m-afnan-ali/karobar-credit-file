@@ -342,7 +342,7 @@ def _find_money(text: str, shop_msg: bool):
         return None, 0
     # bare number from the shop ("ok 1850"): only with a sale cue, one plausible number, no unit after it
     low = t.lower()
-    if not any(c in low for c in _SALE_CUES):
+    if not any(c in low for c in _SALE_CUES + _SHOP_PAID_WORDS + ("bhej diye", "bhej di", "transfer")):
         return None, 0
     nums = []
     for n in re.finditer(_NUM, t):
@@ -380,6 +380,18 @@ def parse_whatsapp(text: str, shop_names=("al-noor", "alnoor"), source_file=None
 
     names = [n.lower() for n in shop_names if n]
     is_shop = lambda s: any(n and n in s.lower() for n in names)
+    if not any(is_shop(m["sender"]) for m in msgs):
+        # The saved shop name isn't in this chat (e.g. the profile wasn't filled in yet).
+        # The shop is the person who states prices and totals: most of the money messages come from one sender.
+        money_by = {}
+        for m in msgs:
+            if _find_money(m["text"], True)[0]:
+                money_by[m["sender"]] = money_by.get(m["sender"], 0) + 1
+        senders = {m["sender"] for m in msgs}
+        if len(senders) >= 2 and money_by:
+            top, n = max(money_by.items(), key=lambda kv: kv[1])
+            if n >= 2 and n >= 0.6 * sum(money_by.values()):
+                names = [top.lower()]
     shop_has_amounts = any(is_shop(m["sender"]) and _find_money(m["text"], True)[0] for m in msgs)
 
     txns, last_customer, last_order, counted = [], None, "", set()

@@ -1,0 +1,26 @@
+DEMO DATA - fictional WhatsApp chat for the fictional Madina Mobile Zone. All names and numbers are made up.
+[02/10/2026, 11:05:12 AM] Kamran: salam bhai, Samsung ka fast charger hai?
+[02/10/2026, 11:06:40 AM] Madina Mobile Zone: ji hai, 2500 ka hai, chahiye?
+[02/10/2026, 11:10:02 AM] Kamran: haan bhej do
+[02/10/2026, 11:30:55 AM] Madina Mobile Zone: bhej diya, total 2500 rupay
+[02/10/2026, 11:31:20 AM] Kamran: shukriya bhai
+[09/10/2026, 6:12:30 PM] Sana: earbuds aur 2 cover chahiye
+[09/10/2026, 6:13:05 PM] Sana: <Media omitted>
+[09/10/2026, 6:20:11 PM] Madina Mobile Zone: ok total Rs 4,200
+[15/10/2026, 1:02:44 PM] Usman: screen protector lagwana hai aur charging port bhi kharab hai
+[15/10/2026, 1:10:09 PM] Madina Mobile Zone: theek hai, dono kaam ho gaye, 1800 rupay
+[22/10/2026, 8:45:00 PM] Madina Mobile Zone: Al-Hamd bhai 38000 transfer kar diye maal ke
+[29/10/2026, 3:33:21 PM] Sana: cover ka color ghalat aa gaya
+[29/10/2026, 3:40:10 PM] Madina Mobile Zone: sorry, aap ke 600 rs wapis kar diye
+[05/11/2026, 10:15:00 AM] Bilal: power bank 10000 mAh kitne ka hai?
+[05/11/2026, 10:18:30 AM] Madina Mobile Zone: 3500 ka hai, lena hai?
+[05/11/2026, 10:25:00 AM] Bilal: ok bhej do
+[05/11/2026, 11:00:00 AM] Madina Mobile Zone: bhej diya, 3500 rupay
+[14/11/2026, 7:05:00 PM] Faisal: 2 mobile cover aur 1 charger bhej dein
+[14/11/2026, 7:10:00 PM] Madina Mobile Zone: total 4500 rupay
+[14/11/2026, 7:30:00 PM] Faisal: Easypaisa kar diya hai
+[14/11/2026, 7:31:00 PM] Madina Mobile Zone: mil gaya, shukriya
+[20/11/2026, 5:00:00 PM] Madina Mobile Zone: Eid offer: sab covers par 20% off
+[25/11/2026, 12:00:00 PM] Nadia: phone ka software update karwana hai
+[25/11/2026, 12:40:00 PM] Madina Mobile Zone: ho gaya baji, 1200 rupay
+[25/11/2026, 12:41:00 PM] Nadia: This message was deleted

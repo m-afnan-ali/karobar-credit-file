@@ -518,3 +518,89 @@ class TestCrossSourceApi(test_all.TestHandler):
             self.assertEqual((code, r["count"]), (200, 1))
         finally:
             test_all.handler._load_transactions = orig
+
+
+class TestShopTwo(unittest.TestCase):
+    """Second fictional shop (demo-data/shop-2): different layouts, checked against its answer key."""
+    D = os.path.join(ROOT, "demo-data", "shop-2")
+
+    def truth(self, name):
+        import csv
+        with open(os.path.join(self.D, "truth", name), encoding="utf-8") as f:
+            return sorted((r["date"], float(r["amount"]), r["direction"]) for r in csv.DictReader(f))
+
+    def read(self, name):
+        with open(os.path.join(self.D, name), encoding="utf-8") as f:
+            return f.read()
+
+    def test_khata_aamad_kharch_columns(self):
+        got = sorted((t["date"], float(t["amount"]), t["direction"]) for t in parse_khata_csv(self.read("khata.csv")))
+        self.assertEqual(got, self.truth("khata-truth.csv"))
+
+    def test_iphone_chat_with_or_without_shop_name(self):
+        for names in (("Madina Mobile Zone",), ("Al-Noor General Store", "al-noor", "alnoor")):
+            got = sorted((t["date"], float(t["amount"]), t["direction"]) for t in parse_whatsapp(self.read("whatsapp-orders.txt"), shop_names=names))
+            self.assertEqual(got, self.truth("whatsapp-truth.csv"), names)
+
+
+class TestWhatsAppShopDetection(unittest.TestCase):
+    def test_bare_amount_with_payment_words(self):
+        got = tuples(parse_whatsapp("22/10/2026, 20:45 - Al-Noor: Yousaf bhai 38000 transfer kar diye maal ke\n", shop_names=("Al-Noor",)))
+        self.assertEqual(got, [("2026-10-22", 38000, "out")])
+
+    def test_shop_found_when_name_not_saved(self):
+        chat = ("05/11/2026, 10:00 - Kamran: charger chahiye\n05/11/2026, 10:01 - Zaib Mobiles: 2500 ka hai, chahiye?\n"
+                "05/11/2026, 10:05 - Kamran: haan\n05/11/2026, 10:20 - Zaib Mobiles: bhej diya, total 2500 rupay\n"
+                "06/11/2026, 10:00 - Zaib Mobiles: aap ke 600 rs wapis kar diye\n")
+        self.assertEqual(tuples(parse_whatsapp(chat, shop_names=("Al-Noor",))), [("2026-11-05", 2500, "in"), ("2026-11-06", 600, "out")])
+
+
+class TestRemoveFile(test_all.TestHandler):
+    def add(self, name, data, ctype, kind):
+        k = self.upload(name, data, ctype)
+        _, r = test_all.call("POST", "/extract", {"business_id": "alnoor", "key": k, "kind": kind})
+        test_all.call("POST", "/confirm", {"business_id": "alnoor", "transactions": r["transactions"]})
+        return k, r
+
+    def test_list_and_remove_one_file(self):
+        bank_key, bank = self.add("bank-statement.pdf", b"%PDF-1.4", "application/pdf", "bank_pdf")
+        khata_key, _ = self.add("khata.csv", b"date,item,amount\n03/11/2026,naqad bikri,1850\n04/11/2026,bijli bill,900\n", "text/csv", "khata_csv")
+        code, f = test_all.call("GET", "/files", query={"business_id": "alnoor"})
+        self.assertEqual(code, 200)
+        by_name = {x["name"]: x for x in f["files"]}
+        self.assertEqual(set(by_name), {"bank-statement.pdf", "khata.csv"})
+        self.assertEqual(by_name["khata.csv"]["lines"], 2)
+        self.assertEqual(by_name["bank-statement.pdf"]["lines"], len(bank["transactions"]))
+
+        code, r = test_all.call("POST", "/remove-file", {"business_id": "alnoor", "source_file": bank_key})
+        self.assertEqual((code, r["removed"], r["name"]), (200, len(bank["transactions"]), "bank-statement.pdf"))
+        _, books = test_all.call("GET", "/books", query={"business_id": "alnoor"})
+        self.assertEqual(books["totals"]["transactions"], 2)                     # khata untouched
+        self.assertFalse(books["integrity"]["checked"])                         # statement balances gone too
+        _, f = test_all.call("GET", "/files", query={"business_id": "alnoor"})
+        self.assertEqual([x["name"] for x in f["files"]], ["khata.csv"])
+
+    def test_remove_guards(self):
+        self.assertEqual(test_all.call("POST", "/remove-file", {"business_id": "alnoor", "source_file": "uploads/other/x.csv"})[0], 403)
+        self.assertEqual(test_all.call("POST", "/remove-file", {"business_id": "alnoor", "source_file": "uploads/alnoor/nothing.csv"})[0], 404)
+
+
+class TestLoanFileChecklist(unittest.TestCase):
+    def render(self, txns):
+        from logic.report.report import render_report
+        for t in txns:
+            t["status"] = "confirmed"
+        b = build_books(txns)
+        return render_report({"shop_name": "Test Shop"}, b, score(txns, b, today=TODAY), txns)
+
+    def test_checklist_follows_the_data(self):
+        k = parse_khata_csv("date,item,amount\n03/11/2026,naqad bikri,1850\n04/11/2026,bijli bill,900\n")
+        html = self.render(k)
+        self.assertIn("5.</span> Documents checklist for your bank", html)
+        self.assertIn("CNIC copy of the owner", html)
+        self.assertIn("Not added yet: upload a bank or wallet statement", html)   # no bank yet -> not ticked
+        self.assertIn("Banks often ask for 6 to 12 months", html)                 # only 1 month
+        bank = [{"date": "2026-11-05", "amount": 500, "direction": "in", "source": "bank", "verified": True}]
+        html = self.render(k + bank)
+        self.assertNotIn("Not added yet", html)
+        self.assertIn("Opening + money in - money out = closing", html)

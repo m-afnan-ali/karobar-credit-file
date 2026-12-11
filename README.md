@@ -37,7 +37,7 @@ Browser (Amplify) ──► Lambda Function URL ──► S3 presigned upload
 ```
 
 ## Results
-Measured on the live system with the fictional demo files: see [`docs/results.md`](docs/results.md).
+Measured on the live system with the fictional demo files: see [`docs/results.md`](docs/results.md). All research and sources (including why Roman Urdu): [`docs/RESEARCH.md`](docs/RESEARCH.md).
 
 ## Responsible design (hackathon rules)
 - **Built during the hackathon** (11–12 Dec 2026). No code written before the event is reused. AI coding assistants were used while building.
@@ -54,4 +54,4 @@ Measured on the live system with the fictional demo files: see [`docs/results.md
 | `demo-data/` | Fictional demo files for Al-Noor General Store + `truth/` answer keys |
 | `tests/` | Unit tests: `py -m unittest discover -s tests -v` |
 | `tools/` | `measure_accuracy.py`: accuracy test against the live API |
-| `docs/` | API contract for the frontend, pitch notes and Q&A, measured results |
+| `docs/` | API contract for the frontend, research with sources, pitch notes and Q&A, measured results |

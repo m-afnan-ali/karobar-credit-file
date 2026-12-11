@@ -1,0 +1,11 @@
+id,date,amount,direction,category,counterparty,description
+kh-0001,2026-12-01,9800,in,sales,,Counter bikri
+kh-0002,2026-12-01,6500,out,stock_purchase,,Maal: chargers (Al-Hamd)
+kh-0003,2026-12-02,2400,in,sales,,Repair kaam
+kh-0004,2026-12-03,11250,in,sales,,Counter bikri
+kh-0005,2026-12-03,300,out,other,,Chai paani
+kh-0006,2026-12-04,2500,in,sales,,Imran - udhaar wapsi
+kh-0007,2026-12-04,8900,in,sales,,Counter bikri
+kh-0008,2026-12-05,500,out,other,,Rickshaw kiraya
+kh-0009,2026-12-05,3100,in,sales,,Repair kaam
+kh-0010,2026-12-06,12600,in,sales,,Counter bikri

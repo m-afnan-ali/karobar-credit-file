@@ -74,6 +74,13 @@ _CSS = f"""
   .ok {{ color: {GREEN}; }} .bad {{ color: {RED}; }}
   .check {{ padding: 6px 10px; border-radius: 4px; border: 1px solid #ddd8cc; }}
   .check.ok {{ background: #eef5f1; border-color: {GREEN}; }} .check.bad {{ background: #fdf0ee; border-color: {RED}; }}
+  .docs {{ list-style: none; margin: 4px 0 10px; padding: 0; }}
+  .docs li {{ display: flex; gap: 9px; padding: 4px 0; break-inside: avoid; }}
+  .docs .box {{ flex: none; width: 14px; height: 14px; margin-top: 2px; border-radius: 3px; border: 1.5px solid #8a8e88; }}
+  .docs .box.yes {{ background: {GREEN}; border-color: {GREEN};
+                    box-shadow: inset 0 0 0 2px #faf8f3; }}
+  .docs b {{ font-weight: bold; }}
+  h3 {{ font-size: 10.5pt; margin: 12px 0 2px; color: #1f2420; }}
   footer {{ margin-top: 26px; font-size: 8.5pt; color: #6b6f69; border-top: 1px solid #ddd8cc; padding-top: 8px; }}
   @media print {{
     html {{ background: none; }}
@@ -198,6 +205,46 @@ def render_report(profile: dict, books: dict, score: dict, transactions: list[di
 <p class="check {integ_class}"><b>Statement check:</b> {escape(integ.get('message', 'Not checked.'))}</p>
 </section>"""
 
+    # ---- 5. Documents checklist (what this file covers, what the owner still takes to the bank)
+    has_bank = any(t.get("source") in ("bank", "wallet") for t in txns)
+    n_months = len(months)
+    def item(done: bool, title: str, detail: str = "") -> str:
+        extra = f" <span class='muted'>{detail}</span>" if detail else ""
+        return f"<li><span class='box {'yes' if done else ''}'></span><span><b>{title}</b>{extra}</span></li>"
+    covered = "".join([
+        item(bool(months), "Monthly income and expenses",
+             f"{plural(n_months, 'month')}, {escape(period)} (section 2)." if months else "No confirmed records yet."),
+        item(bool(txns), "Where the income comes from", "Bank, wallet, khata and WhatsApp, with totals (section 4)."),
+        item(has_bank, "Bank or wallet statement summary and balance check",
+             "Opening + money in - money out = closing (section 4)." if has_bank
+             else "Not added yet: upload a bank or wallet statement so lines can be verified."),
+        item(bool(score.get("factors")), "Readiness checklist with next steps", "Section 3."),
+        item(bool(txns), "Owner review of every line", "Each line was checked and confirmed by the owner."),
+    ])
+    months_note = ("" if n_months >= 6 else
+                   f"<p class='muted small'>Banks often ask for 6 to 12 months of records; this file covers {plural(n_months, 'month')}. "
+                   "Keep recording and make a new file later.</p>")
+    bring = "".join([
+        item(False, "The bank's own SME loan application form"),
+        item(False, "CNIC copy of the owner", "(and of partners, if any)"),
+        item(False, "Original bank statements", "usually the last 6 to 12 months, from the bank itself"),
+        item(False, "Proof of the business, if any", "e.g. NTN, registration, or membership of a chamber or trade body"),
+        item(False, "A recent utility bill for the shop"),
+        item(False, "Projected cash flow", "only if the bank asks (usually for longer-term finance)"),
+    ])
+    docs_html = f"""
+<section>
+<h2><span class="num">5.</span> Documents checklist for your bank</h2>
+<h3>Covered by this file</h3>
+<ul class="docs">{covered}</ul>
+{months_note}
+<h3>Still to take with you</h3>
+<ul class="docs">{bring}</ul>
+<p class="muted small">Each bank sets its own list. Confirm with the bank's SME desk; the SMEDA SME Financing Portal shows each
+bank's requirements. Under SBP's SME Asaan Finance scheme (SAAF), participating banks can lend to small businesses against a
+personal guarantee instead of collateral.</p>
+</section>"""
+
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Loan readiness file - {p.get('shop_name', '')}</title>
@@ -208,6 +255,7 @@ def render_report(profile: dict, books: dict, score: dict, transactions: list[di
 {books_html}
 {score_html}
 {sources_html}
+{docs_html}
 <footer>{escape(score.get('disclaimer', ''))}<br>
 Prepared by the business owner using Karobar Credit File. Every line was reviewed and confirmed by the owner before inclusion.<br>
 Demo: fictional data. No real business or person.</footer>

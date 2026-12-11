@@ -15,6 +15,22 @@ A line counts as **correct** when its date, amount and direction (in/out) all ma
 
 The same result came out on **three separate runs** of the final version. (One earlier run scored 126/140 when the AI misread the photo's dates as month-first; we now take the date exactly as written and convert it ourselves, day-first.)
 
+## Second test shop: Madina Mobile Zone (fictional, `demo-data/shop-2/`)
+Different layouts on purpose: a khata CSV with Roman Urdu headers and separate Aamad / Kharch columns, an iPhone-format WhatsApp
+export, a Withdrawal / Deposit bank statement, and a handwritten-style register photo. Measured live on 12 Dec 2026 with
+`py tools/measure_accuracy.py <api-url> demo-data/shop-2`:
+
+| File | Lines in truth | Correct |
+|---|---|---|
+| `khata.csv` | 52 | **52** |
+| `whatsapp-orders.txt` | 8 | **8** |
+| `bank-statement.pdf` | 14 | **14** (statement adds up) |
+| `khata-photo.jpg` | 10 | **10** |
+| **Total** | **84** | **84 (100%)** |
+
+The first run found two gaps (a supplier payment written without "rs", and a chat whose shop name didn't match the saved
+profile); both were fixed before the run above.
+
 ## Messy and edge-case inputs
 `tests/test_scenarios.py` (67 automated tests in total, all passing) covers: 15+ date formats (ISO, `3rd Nov`, `Nov 3, 2026`, Excel serials, Urdu digits, US-format phone exports), lakh/hazar/k amounts, Android and iPhone WhatsApp exports, Roman Urdu and Urdu-script chats, Roman Urdu CSV headers, In/Out columns, 6 statement layouts (Debit/Credit, Withdrawal/Deposit, signed Amount, Dr/Cr, JazzCash-style wallet, repeated headers), re-uploading the same file (no double count), records from 2019/2021 mixed with 2026, and every keyword in UPPER/lower/MiXeD case.
 

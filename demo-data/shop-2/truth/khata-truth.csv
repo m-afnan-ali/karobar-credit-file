@@ -1,0 +1,53 @@
+id,date,amount,direction,category,counterparty,description
+kh-0001,2026-08-01,35000,out,rent,Plaza maalik (Haji Akbar),dukaan ka kiraya
+kh-0002,2026-08-03,32200,in,sales,,Counter bikri (hafta)
+kh-0003,2026-08-05,9600,in,sales,,Repair kaam
+kh-0004,2026-08-06,41500,out,stock_purchase,Al-Hamd Electronics Wholesale,"maal: chargers, covers, earbuds"
+kh-0005,2026-08-10,38700,in,sales,,Counter bikri (hafta)
+kh-0006,2026-08-13,50000,out,stock_purchase,Al-Hamd Electronics Wholesale,"maal: chargers, covers, earbuds"
+kh-0007,2026-08-15,7930,out,utilities,PESCO,bijli ka bill
+kh-0008,2026-08-17,45650,in,sales,,Counter bikri (hafta)
+kh-0009,2026-08-19,12100,in,sales,,Repair kaam
+kh-0010,2026-08-20,2500,in,sales,Imran,udhaar wapsi
+kh-0011,2026-08-24,38700,in,sales,,Counter bikri (hafta)
+kh-0012,2026-08-26,51000,out,stock_purchase,Al-Hamd Electronics Wholesale,"maal: chargers, covers, earbuds"
+kh-0013,2026-08-28,25000,out,salary,Helper (Zubair),tankhwah
+kh-0014,2026-09-01,35000,out,rent,Plaza maalik (Haji Akbar),dukaan ka kiraya
+kh-0015,2026-09-03,40900,in,sales,,Counter bikri (hafta)
+kh-0016,2026-09-05,6150,in,sales,,Repair kaam
+kh-0017,2026-09-06,53500,out,stock_purchase,Al-Hamd Electronics Wholesale,"maal: chargers, covers, earbuds"
+kh-0018,2026-09-10,41500,in,sales,,Counter bikri (hafta)
+kh-0019,2026-09-13,48500,out,stock_purchase,Al-Hamd Electronics Wholesale,"maal: chargers, covers, earbuds"
+kh-0020,2026-09-15,7740,out,utilities,PESCO,bijli ka bill
+kh-0021,2026-09-17,34000,in,sales,,Counter bikri (hafta)
+kh-0022,2026-09-19,10700,in,sales,,Repair kaam
+kh-0023,2026-09-20,2500,in,sales,Imran,udhaar wapsi
+kh-0024,2026-09-24,28050,in,sales,,Counter bikri (hafta)
+kh-0025,2026-09-26,37000,out,stock_purchase,Al-Hamd Electronics Wholesale,"maal: chargers, covers, earbuds"
+kh-0026,2026-09-28,25000,out,salary,Helper (Zubair),tankhwah
+kh-0027,2026-10-01,35000,out,rent,Plaza maalik (Haji Akbar),dukaan ka kiraya
+kh-0028,2026-10-03,33900,in,sales,,Counter bikri (hafta)
+kh-0029,2026-10-05,11550,in,sales,,Repair kaam
+kh-0030,2026-10-06,54500,out,stock_purchase,Al-Hamd Electronics Wholesale,"maal: chargers, covers, earbuds"
+kh-0031,2026-10-10,33950,in,sales,,Counter bikri (hafta)
+kh-0032,2026-10-13,49000,out,stock_purchase,Al-Hamd Electronics Wholesale,"maal: chargers, covers, earbuds"
+kh-0033,2026-10-15,8680,out,utilities,PESCO,bijli ka bill
+kh-0034,2026-10-17,45750,in,sales,,Counter bikri (hafta)
+kh-0035,2026-10-19,11200,in,sales,,Repair kaam
+kh-0036,2026-10-20,2500,in,sales,Imran,udhaar wapsi
+kh-0037,2026-10-24,29050,in,sales,,Counter bikri (hafta)
+kh-0038,2026-10-26,36000,out,stock_purchase,Al-Hamd Electronics Wholesale,"maal: chargers, covers, earbuds"
+kh-0039,2026-10-28,25000,out,salary,Helper (Zubair),tankhwah
+kh-0040,2026-11-01,35000,out,rent,Plaza maalik (Haji Akbar),dukaan ka kiraya
+kh-0041,2026-11-03,41800,in,sales,,Counter bikri (hafta)
+kh-0042,2026-11-05,10700,in,sales,,Repair kaam
+kh-0043,2026-11-06,39500,out,stock_purchase,Al-Hamd Electronics Wholesale,"maal: chargers, covers, earbuds"
+kh-0044,2026-11-10,40700,in,sales,,Counter bikri (hafta)
+kh-0045,2026-11-13,58500,out,stock_purchase,Al-Hamd Electronics Wholesale,"maal: chargers, covers, earbuds"
+kh-0046,2026-11-15,7630,out,utilities,PESCO,bijli ka bill
+kh-0047,2026-11-17,45750,in,sales,,Counter bikri (hafta)
+kh-0048,2026-11-19,6250,in,sales,,Repair kaam
+kh-0049,2026-11-20,2500,in,sales,Imran,udhaar wapsi
+kh-0050,2026-11-24,30950,in,sales,,Counter bikri (hafta)
+kh-0051,2026-11-26,37500,out,stock_purchase,Al-Hamd Electronics Wholesale,"maal: chargers, covers, earbuds"
+kh-0052,2026-11-28,25000,out,salary,Helper (Zubair),tankhwah

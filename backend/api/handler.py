@@ -597,6 +597,59 @@ def route_reset(body: dict, _q: dict) -> dict:
     return {"deleted": len(items)}
 
 
+def _file_label(key: str) -> str:
+    """uploads/alnoor/70c621f8b7-khata.csv -> khata.csv"""
+    base = key.rsplit("/", 1)[-1]
+    head, _, rest = base.partition("-")
+    return rest if rest and len(head) >= 8 else base
+
+
+def route_files(_b: dict, q: dict) -> dict:
+    """The files whose lines are in the books, so the owner can see and remove one."""
+    biz = _biz(q.get("business_id"))
+    files = {}
+    for t in _load_transactions(biz):
+        if t.get("status") != "confirmed":
+            continue
+        key = t.get("source_file") or ""
+        f = files.setdefault(key, {"source_file": key, "name": _file_label(key) if key else "Added by hand",
+                                   "source": t.get("source"), "lines": 0, "money_in": 0.0, "money_out": 0.0,
+                                   "first_date": None, "last_date": None})
+        f["lines"] += 1
+        amt = float(t.get("amount") or 0)
+        f["money_in" if t.get("direction") == "in" else "money_out"] += amt
+        d = t.get("date")
+        if d:
+            f["first_date"] = min(f["first_date"] or d, d)
+            f["last_date"] = max(f["last_date"] or d, d)
+    out = sorted(files.values(), key=lambda f: (f["first_date"] or "", f["name"]))
+    for f in out:
+        f["money_in"], f["money_out"] = round(f["money_in"], 2), round(f["money_out"], 2)
+    return {"files": out}
+
+
+def route_remove_file(body: dict, _q: dict) -> dict:
+    """Takes one uploaded file's lines (and its statement balances) out of the books. Nothing else changes."""
+    biz = _biz(body.get("business_id"))
+    key = (body.get("source_file") or "").strip()
+    if not key.startswith(f"uploads/{biz}/"):
+        raise ApiError(403, "That file does not belong to this business.")
+    items = [it for it in _query_all(biz, "TXN#") if _from_ddb(it).get("source_file") == key]
+    items += [it for it in _query_all(biz, "STMT#") if it.get("sk") == f"STMT#{key}"]
+    if not items:
+        raise ApiError(404, "That file has no lines in your books.")
+    table = _client("table")
+    with table.batch_writer() as batch:
+        for it in items:
+            batch.delete_item(Key={"pk": it["pk"], "sk": it["sk"]})
+    try:  # the upload itself too (it would expire after 7 days anyway)
+        _client("s3").delete_object(Bucket=BUCKET, Key=key)
+    except Exception as e:
+        log.warning("Could not delete %s from S3: %s", key, e)
+    lines = sum(1 for it in items if str(it.get("sk", "")).startswith("TXN#"))
+    return {"removed": lines, "name": _file_label(key)}
+
+
 ROUTES = {
     ("GET", "/health"): lambda b, q: {"ok": True, "time": _now_iso(), "model": bool(MODEL_ID)},
     ("POST", "/upload-url"): route_upload_url,
@@ -608,6 +661,8 @@ ROUTES = {
     ("POST", "/report"): route_report,
     ("POST", "/profile"): route_profile,
     ("POST", "/reset"): route_reset,
+    ("GET", "/files"): route_files,
+    ("POST", "/remove-file"): route_remove_file,
 }
 
 
