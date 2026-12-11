@@ -604,3 +604,61 @@ class TestLoanFileChecklist(unittest.TestCase):
         html = self.render(k + bank)
         self.assertNotIn("Not added yet", html)
         self.assertIn("Opening + money in - money out = closing", html)
+
+
+class TestKhataRepeats(test_all.TestHandler):
+    """Catch 1: re-upload is not silent. Catch 2: a matching line from another file is the owner's call."""
+
+    def read_file(self, name, text):
+        k = self.upload(name, text.encode(), "text/csv")
+        code, r = test_all.call("POST", "/extract", {"business_id": "alnoor", "key": k, "kind": "khata_csv"})
+        self.assertEqual(code, 200, r)
+        return r
+
+    def confirm(self, txns):
+        test_all.call("POST", "/confirm", {"business_id": "alnoor", "transactions": txns})
+        return test_all.call("GET", "/books", query={"business_id": "alnoor"})[1]["totals"]
+
+    CSV = "date,item,amount,type\n03/12/2026,Counter bikri,1500,sale\n04/12/2026,Counter bikri,2000,sale\n"
+
+    def test_same_file_again_is_told_and_not_doubled(self):
+        self.confirm(self.read_file("khata.csv", self.CSV)["transactions"])
+        r = self.read_file("khata.csv", self.CSV)
+        self.assertTrue(any("already in your books from an earlier upload of khata.csv" in w for w in r["warnings"]), r["warnings"])
+        totals = self.confirm(r["transactions"])
+        self.assertEqual((totals["transactions"], totals["money_in"]), (2, 3500))
+
+    def test_matching_line_from_another_file_is_flagged_and_kept_separate(self):
+        self.confirm(self.read_file("khata.csv", self.CSV)["transactions"])
+        # the evening page: one real second sale of Rs 1,500 on 3 Dec, plus a new line
+        r = self.read_file("khata-photo-page.csv", "date,item,amount,type\n03/12/2026,Counter bikri,1500,sale\n05/12/2026,Repair,800,sale\n")
+        flagged = [t for t in r["transactions"] if t["amount"] == 1500]
+        self.assertEqual(len(flagged), 1)
+        self.assertLess(flagged[0]["confidence"], 0.7)
+        self.assertTrue(any("already in khata.csv" in w for w in r["warnings"]), r["warnings"])
+        # owner says "separate sale" -> both Rs 1,500 lines count
+        totals = self.confirm(r["transactions"])
+        self.assertEqual((totals["transactions"], totals["money_in"]), (4, 1500 + 2000 + 1500 + 800))
+
+    def test_owner_says_same_entry(self):
+        self.confirm(self.read_file("khata.csv", self.CSV)["transactions"])
+        r = self.read_file("khata-photo-page.csv", "date,item,amount,type\n03/12/2026,Counter bikri,1500,sale\n05/12/2026,Repair,800,sale\n")
+        keep = [t for t in r["transactions"] if t["confidence"] >= 0.7]    # owner unticks the flagged line
+        totals = self.confirm(keep)
+        self.assertEqual((totals["transactions"], totals["money_in"]), (3, 4300))
+
+    def test_photo_reupload_of_second_file_keeps_its_ids(self):
+        self.confirm(self.read_file("khata.csv", self.CSV)["transactions"])
+        a = self.read_file("page.csv", "date,item,amount,type\n03/12/2026,Counter bikri,1500,sale\n")
+        self.confirm(a["transactions"])
+        b = self.read_file("page.csv", "date,item,amount,type\n03/12/2026,Counter bikri,1500,sale\n")
+        self.assertEqual(a["transactions"][0]["id"], b["transactions"][0]["id"])
+        totals = self.confirm(b["transactions"])
+        self.assertEqual(totals["transactions"], 3)                     # page.csv re-upload didn't add a 4th line
+
+    def test_overlapping_bank_statements_still_merge(self):
+        from logic.books.duplicates import mark_repeats
+        old = [{"id": "ba-1", "source": "bank", "status": "confirmed", "source_file": "uploads/alnoor/aaaaaaaaaa-oct.pdf"}]
+        new = [{"id": "ba-1", "source": "bank", "amount": 5, "date": "2026-11-01"}]
+        self.assertEqual(mark_repeats(new, old, "uploads/alnoor/bbbbbbbbbb-nov.pdf"), (0, []))
+        self.assertEqual(new[0]["id"], "ba-1")

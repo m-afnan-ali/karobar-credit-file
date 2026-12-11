@@ -91,3 +91,63 @@ def bank_overlap_note(new_bank_lines: list[dict], confirmed: list[dict]) -> list
     return [f"{n} line(s) on this statement have the same amount and date (within {MAX_DAYS_APART} days) as WhatsApp or "
             "khata lines you already confirmed. If they're the same payments, they will be counted twice: "
             "upload the bank statement first next time, or reset and upload again."]
+
+
+# ------------------------------------------------------------------ same line already confirmed from a khata/WhatsApp file
+REPEAT_SOURCES = ("khata", "whatsapp")   # bank/wallet lines keep content ids, so overlapping statements still merge
+
+
+def file_label(key) -> str:
+    """uploads/alnoor/70c621f8b7-khata.csv -> khata.csv"""
+    base = str(key or "").rsplit("/", 1)[-1]
+    head, _, rest = base.partition("-")
+    return rest if rest and len(head) >= 8 else base
+
+
+def mark_repeats(new_lines: list[dict], confirmed: list[dict], new_file: str) -> tuple[int, list[dict]]:
+    """
+    A new line whose id is already in the books:
+      - from an earlier upload of the SAME file (same file name): keep the id, so confirming replaces it (no double),
+        and count it so the owner is told;
+      - from a DIFFERENT file (e.g. the khata photo vs the khata CSV): it may be the same entry or a separate sale with
+        the same date and amount. Give it its own id (so a real second sale isn't swallowed), highlight it, and let the
+        owner decide.
+    Returns (lines from the same file, [{"line", "old"}] matches from other files). Changes new_lines in place.
+    """
+    import hashlib
+    have = {t.get("id"): t for t in confirmed if t.get("status") == "confirmed" and t.get("id")}
+    label = file_label(new_file)
+    same, other = 0, []
+    for line in new_lines:
+        if line.get("source") not in REPEAT_SOURCES:
+            continue
+        old = have.get(line.get("id"))
+        if not old:
+            continue
+        if file_label(old.get("source_file")) == label:
+            same += 1
+            continue
+        salt = hashlib.sha1(label.encode()).hexdigest()[:6]
+        line["id"] = f"{line['id']}-{salt}"           # stable if this second file is uploaded again
+        line["confidence"] = min(float(line.get("confidence") or 1), FLAG_CONFIDENCE)
+        other.append({"line": line, "old": old})
+    return same, other
+
+
+def repeat_warnings(same: int, other: list[dict], new_file: str, limit: int = 4) -> list[str]:
+    out = []
+    if same:
+        out.append(f"{same} line(s) are already in your books from an earlier upload of {file_label(new_file)}. "
+                   "Confirming them won't add them twice.")
+    if other:
+        files = sorted({file_label(m["old"].get("source_file")) or "another file" for m in other})
+        out.append(f"{len(other)} line(s) match lines already in your books from {', '.join(files)} (same date, amount and "
+                   "in/out). If it's the same entry, untick it. If it's a separate sale, keep it and it will be added.")
+        for m in other[:limit]:
+            ln, old = m["line"], m["old"]
+            out.append(f"Rs {float(ln['amount']):,.0f} on {_short_date(ln.get('date'))} is already in "
+                       f"{file_label(old.get('source_file')) or 'your books'}"
+                       + (f" ({(old.get('description') or '').strip()[:40]})." if old.get("description") else "."))
+        if len(other) > limit:
+            out.append(f"...and {len(other) - limit} more (highlighted).")
+    return out
